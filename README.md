@@ -56,7 +56,7 @@ The skills are independent. They do not require a router, shared runtime, modes,
 | [`ay-database-review`](skills/ay-database-review/SKILL.md) | Review a schema, access paths, concurrency, and migrations for its engine |
 | [`ay-code-review`](skills/ay-code-review/SKILL.md) | Review implementation, regressions, maintainability, and performance in the actual stack |
 | [`ay-architecture-review`](skills/ay-architecture-review/SKILL.md) | Evaluate architectural decisions against business and failure scenarios |
-| [`ay-review`](skills/ay-review/SKILL.md) | Trace an outcome across requirements, design, contracts, implementation, and delivery evidence |
+| [`ay-review`](skills/ay-review/SKILL.md) | Start a review when scope is unclear or trace an outcome across delivery stages |
 
 ### Specialized work
 

@@ -1,6 +1,6 @@
 ---
 name: ay-review
-description: Compare requirements, design, contracts, implementation and delivery evidence across handoffs. Use when checking 跨环节核对、端到端验收、交付证据 or whether two or more stages agree about a user outcome. Single-domain architecture, schema, and source-code reviews have their own scope.
+description: Start a review when its scope is unclear, or compare requirements, design, contracts, implementation and delivery evidence across handoffs. Use when asked where to start a review, or for 跨环节核对、端到端验收 and 交付证据. A specific source-code, database or architecture review can use its specialist directly.
 ---
 
 # AY Review
@@ -19,9 +19,20 @@ description: Compare requirements, design, contracts, implementation and deliver
 - Preserve unrelated and user-authored work. Verify the real requested outcome before claiming completion.
 <!-- ay-contract:end -->
 
+## Review index
+
+Identify what the user wants assessed before loading more instructions.
+
+- Code behavior, maintainability, or performance → `ay-code-review`
+- Schema, constraints, indexes, or migrations → `ay-database-review`
+- System boundaries, failure modes, or architecture tradeoffs → `ay-architecture-review`
+- Consistency across handoffs or delivery evidence → continue below
+
+For a specialist question, read and apply the matching skill from the available catalog. For a cross-stage review, bring in a specialist only when its judgment could change a specific finding. Read the relevant references on demand. If a specialist is unavailable, use project evidence and primary sources, and state any resulting limit. When asked only for guidance, identify the relevant checks.
+
 ## Establish the comparison
 
-Identify the user outcome, the agreed scope, and the handoffs to compare. Read the supplied material and its discoverable sources. A single document can contain both sides of a handoff. If the authoritative requirement, relevant artifacts, or release target cannot be established and the answer depends on them, ask for every material missing input in one message. Explain what those inputs let you compare and wait before assessing readiness. A contradiction between two supplied artifacts is itself reviewable.
+Identify the user outcome, the agreed scope, and the handoffs to compare. Read the supplied material and its discoverable sources. A document can contain both sides of a handoff. If missing requirements, artifacts, or release targets could change the conclusion, ask directly for all material missing inputs in one message and wait. Explain what each input lets you assess.
 
 ## Trace a real outcome
 
@@ -33,4 +44,4 @@ Tie a delivery claim to evidence at the level it asserts. A successful build can
 
 ## Report
 
-Lead with confirmed mismatches in order of impact. State the assumptions or missing proof that limit the conclusion and identify the owner of any unresolved decision when known. A consistent handoff can pass even when the artifacts use different names for the same mapped concept. Apply changes only within an explicitly approved repair scope.
+Lead with confirmed mismatches in order of impact. State the assumptions or missing proof that limit the conclusion and identify the owner of any unresolved decision when known. Apply changes only within an explicitly approved repair scope.

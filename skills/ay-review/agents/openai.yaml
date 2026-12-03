@@ -1,4 +1,4 @@
 interface:
-  display_name: "AY Cross-Stage Review"
-  short_description: "Check agreements across delivery stages"
-  default_prompt: "Use $ay-review to trace an agreed outcome across the supplied handoffs and check the evidence for delivery."
+  display_name: "AY Review"
+  short_description: "Find the right review and check delivery handoffs"
+  default_prompt: "Use $ay-review to identify the review scope and check the relevant evidence."

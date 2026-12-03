@@ -10,7 +10,7 @@ A typical sequence is:
 ay-product → ay-ui → ay-architecture → ay-api → ay-database → ay-implement → ay-write
 ```
 
-This is guidance, not a required pipeline. Move architecture earlier when feasibility blocks UI. Use `ay-write` for the client handoff when another team consumes the changed contract. Use `ay-review` to compare two or more handoffs. Every skill can also run alone from approved inputs.
+This is guidance, not a required pipeline. Move architecture earlier when feasibility blocks UI. Use `ay-write` for the client handoff when another team consumes the changed contract. Start with `ay-review` when the review scope is unclear. It points to focused reviews as needed and checks consistency across handoffs. Every skill can also run alone from approved inputs.
 
 ## Common overlaps
 
@@ -32,7 +32,7 @@ This is guidance, not a required pipeline. Move architecture earlier when feasib
 | Review a schema, index, constraint or migration | `ay-database-review` with evidence for the actual engine and version |
 | Review implementation, code quality or performance | `ay-code-review`. A dedicated diff reviewer can handle fixed-base specification and repository-standards comparisons |
 | Assess architectural tradeoffs and risk | `ay-architecture-review` for the workload and failure scenarios |
-| Compare intent, contracts, implementation or delivery claims across stages | `ay-review` |
+| Find the relevant review checks or compare intent, contracts, implementation or delivery claims across stages | `ay-review` |
 | Write or rewrite authored Chinese or English prose | `ay-write`, including prose-only articles; respect an explicitly selected alternative |
 | Shorten the assistant's immediately preceding answer | A dedicated clear-response skill, not the authored-writing workflow |
 

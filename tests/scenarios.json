@@ -89,6 +89,7 @@
   {"id":"review-security","prompt":"Compare the approved tenant isolation contract, schema migration, and deployed access rules for release-blocking differences.","expected_skill":"ay-review"},
   {"id":"review-ambiguous-look","prompt":"Look over the staged code and tell me whether it is ready to merge.","expected_skill":"ay-code-review"},
   {"id":"review-then-push","prompt":"Review this branch since the merge-base with main against its issue and repository standards, and push it if there are no blocking findings and all required checks pass.","expected_skill":"code-review"},
+  {"id":"review-index-intake","prompt":"这次改动涉及几个环节，我还没确定评审范围。请先看材料，告诉我从哪类评审入手、哪些需要往下查。","expected_skill":"ay-review"},
   {"id":"review-cross-artifact","prompt":"Review the PRD, approved UI, architecture, API, database design, and implementation together for state or invariant drift. Stay read-only.","expected_skill":"ay-review"},
   {"id":"review-product-design","prompt":"Review this approved product plan and design handoff together for missing user states, changed scope, and untestable acceptance criteria.","expected_skill":"ay-review"},
   {"id":"review-delivery-proof","prompt":"Audit whether this release claim incorrectly conflates source changes, build, deployment, runtime, and public availability evidence.","expected_skill":"ay-review"},
