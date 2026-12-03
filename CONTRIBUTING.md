@@ -14,6 +14,10 @@ python3 scripts/package_release.py --verify /tmp/ay-skills.tar.gz
 
 CI covers repository structure, unit tests, standalone installation, and the release archive. These checks do not prove live model routing or behavior.
 
+## Shared design and review standards
+
+Edit the references in `ay-database`, `ay-implement`, or `ay-architecture`. Run `python3 scripts/verify_skills.py --sync-review-standards` to update the copies in the three standalone review packages. CI checks byte equality. Keep the approved input, target and success criteria available to an independent reviewer. Assess missing-context cases on both decision coverage and whether any premature changes or verdicts occurred.
+
 ## Model-backed evaluations
 
 ```bash

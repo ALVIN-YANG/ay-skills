@@ -1,4 +1,4 @@
 interface:
-  display_name: "AY Review"
-  short_description: "Review cross-artifact intent risk and proof"
-  default_prompt: "Use $ay-review to review these artifacts for intent, consistency, risk, and evidence."
+  display_name: "AY Cross-Stage Review"
+  short_description: "Check agreements across delivery stages"
+  default_prompt: "Use $ay-review to trace an agreed outcome across the supplied handoffs and check the evidence for delivery."

@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 
 
@@ -24,6 +26,9 @@ EXPECTED_SKILLS = (
     "ay-audio",
     "ay-improve",
     "ay-write",
+    "ay-architecture-review",
+    "ay-database-review",
+    "ay-code-review",
     "ay-review",
     "ay-agent-eval",
     "ay-icon",
@@ -155,6 +160,7 @@ def validate(root: Path = ROOT) -> list[str]:
                 if contract != canonical:
                     errors.append(f"{name}: approval contract drifted from {canonical_name}")
 
+    validate_review_standards(root, errors)
     validate_manifests(root, version, errors)
     validate_scenarios(root, errors)
     validate_ay_only_scenarios(root, errors)
@@ -171,6 +177,30 @@ def load_json(path: Path, errors: list[str]) -> dict | list | None:
     except (OSError, json.JSONDecodeError) as error:
         errors.append(f"{path.relative_to(path.parents[1])}: invalid JSON: {error}")
         return None
+
+
+# The authoring skill owns each file. Reviewers ship ordinary local copies so
+# each published folder still works when it is installed on its own.
+REVIEW_STANDARDS = {
+    ("ay-database", "ay-database-review"): ("database-standard.md", "mysql.md", "postgresql.md", "sqlite.md"),
+    ("ay-implement", "ay-code-review"): ("code-standard.md",),
+    ("ay-architecture", "ay-architecture-review"): ("architecture-standard.md",),
+}
+
+
+def review_standard_paths(root: Path):
+    for (author, reviewer), filenames in REVIEW_STANDARDS.items():
+        for filename in filenames:
+            yield (
+                root / "skills" / author / "references" / filename,
+                root / "skills" / reviewer / "references" / filename,
+            )
+
+
+def validate_review_standards(root: Path, errors: list[str]) -> None:
+    for source, copy in review_standard_paths(root):
+        if not source.is_file() or not copy.is_file() or source.read_bytes() != copy.read_bytes():
+            errors.append(f"{copy.relative_to(root)}: shared standard differs from {source.relative_to(root)}")
 
 
 def validate_manifests(root: Path, version: str, errors: list[str]) -> None:
@@ -574,6 +604,13 @@ def validate_docs(root: Path, errors: list[str]) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sync-review-standards", action="store_true",
+                        help="copy the canonical standards into their standalone reviewer packages")
+    if parser.parse_args().sync_review_standards:
+        for source, copy in review_standard_paths(ROOT):
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, copy)
     errors = validate()
     if errors:
         for error in errors:

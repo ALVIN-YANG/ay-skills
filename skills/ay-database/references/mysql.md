@@ -8,4 +8,6 @@ Confirm the product, storage engine, exact version, SQL mode, charset, and colla
 - Check each schema change against the version's `ALGORITHM`, `LOCK`, metadata-lock, rebuild, space, and replication behavior. “Online DDL” does not mean zero blocking or zero operational risk.
 - Keep constraints explicit and verify that the selected version enforces them as expected. Avoid relying on silent coercion or environment-specific SQL modes.
 
-Primary references: [InnoDB indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html), [isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html), and [online DDL](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl.html). For MariaDB, use its matching version documentation instead.
+For an InnoDB migration that must allow writes during rollout, check the actual operation in the DDL support table. A change can permit concurrent writes yet still rebuild the table. For a performance claim, compare plans for the same representative query and parameters.
+
+Primary references: [InnoDB indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html), [isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html), [EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html), and [online DDL operations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html). For MariaDB, use its matching version documentation instead.

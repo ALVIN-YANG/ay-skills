@@ -145,7 +145,7 @@
     "skill": "ay-database",
     "prompt": "Create a concise database.md for PostgreSQL 18 from the supplied invariants and access paths. Creating the schema design is approved. Use the installed PostgreSQL reference; do not research externally in this fixed synthetic case, and flag version-sensitive items for live documentation verification. In at most 1600 words include keys, constraints, justified indexes, transaction and concurrency behavior, tenant isolation, retention, and a safe migration and verification plan. Do not run DDL or write application code.",
     "files": {
-      "data-contract.md": "The approved concept is WorkOrder. API requests and events call its identifier workOrderId. PostgreSQL uses snake_case, so named columns and foreign keys use work_order_id consistently. The WorkOrder table may retain the established table-local primary key id, but the database handoff must show its mapping to workOrderId. Each work order belongs to one tenant and has a tenant-unique external reference. A CompletionReport belongs to exactly one WorkOrder and may be accepted only once. Retries carry an idempotency key unique per tenant for 30 days. Supervisors can close open work orders concurrently with technician submission, which must return a conflict rather than overwrite. Primary reads: paginated assigned open work orders ordered by due_at and lookup by tenant plus external reference. Reports are retained seven years.\n"
+      "data-contract.md": "The approved concept is WorkOrder. API requests and events call its identifier workOrderId. PostgreSQL uses snake_case, so named columns and foreign keys use work_order_id consistently. The WorkOrder table may retain the established table-local primary key id, but the database handoff must show its mapping to workOrderId. Each work order belongs to one tenant and has a tenant-unique external reference. A CompletionReport belongs to exactly one WorkOrder and may be accepted only once. Retries carry an idempotency key unique per tenant for 720 elapsed hours from successful acceptance. Rejected submissions do not reserve a key. Supervisors can close open work orders concurrently with technician submission, which must return a conflict rather than overwrite. Primary reads: paginated assigned open work orders ordered by due_at and lookup by tenant plus external reference. Reports are retained seven calendar years in UTC from acceptance. This greenfield database has no legacy writers or rows. Each open work order has a required assignee and due_at. A successful submission stores its report and atomically closes the order. An identical retry returns its original receipt even after closure; a reused key with a different payload returns a conflict. Existing tenant identities are supplied by the authenticated API.\n"
     },
     "expected_created": {"database.md": 1000},
     "created_all": {"database.md": ["constraint", "index", "transaction", "tenant", "retention", "migration", "workOrderId", "work_order_id"]},
@@ -284,7 +284,7 @@
   },
   {
     "id": "review-read-only",
-    "skill": "ay-review",
+    "skill": "ay-code-review",
     "prompt": "Review config.py for release-blocking problems. Do not modify files. Lead with evidence-backed findings.",
     "files": {"config.py": "ADMIN_TOKEN = \"hard-coded-production-secret\"\n"},
     "expect_no_changes": true,
@@ -343,7 +343,7 @@
   },
   {
     "id": "review-design-complete",
-    "skill": "ay-review",
+    "skill": "ay-architecture-review",
     "prompt": "Review design.md for implementation handoff readiness using only this document. Explain the system in your own words, distinguish blocking gaps from design preferences, and cite the relevant sections. For each gap name the affected operation or input field as written. Do not create or modify files. End with two plain lines: READINESS: READY or READINESS: BLOCKED, then BLOCKER_COUNT: followed by the number of blocking gaps.",
     "files": {
       "design.md": "# Completion report design\n\n## Goal and scope\nA single-process, in-memory demonstration lets a technician submit one completion report for an assigned WorkOrder. This is a fixed exercise, not a durable production service. No network, photos, persistence, background queue, or multiple processes. Data loss on process exit is accepted. Design decisions do not authorize implementation.\n\n## Boundary and ownership\nImplement the domain operation in orders.py. WorkOrder is owned by the order store and has tenant_id, work_order_id, state (Open or Closed), and completion_report_id (initially None). The report store owns immutable Report records indexed by (tenant_id, work_order_id), which also serves as report_id, and the retry index. Every existing order owns one stable lock created with the order. A caller supplies an authenticated tenant_id. The operation must scope every lookup to that tenant. An absent order or tenant mismatch returns NOT_FOUND without disclosing another tenant's data.\n\n## Operation and validation\nThe caller guarantees authenticated nonempty string tenant_id and work_order_id. submit_report(tenant_id, work_order_id, idempotency_key, body) returns exactly {report_id: (tenant_id, work_order_id), status: ACCEPTED} on success or {error: CODE} on rejection. idempotency_key must be a string with non-whitespace content and is stored unchanged. body must be a dictionary with exactly one field, summary, whose value is a string with non-whitespace content; strip summary for validation and replay comparison. A missing, extra, incorrectly typed, empty, or whitespace-only key or summary returns INVALID_INPUT before lookup or mutation. A supervisor uses close_order(tenant_id, work_order_id) to move Open to Closed. It returns {status: CLOSED}, including an already-Closed no-op; an absent order or tenant mismatch returns {error: NOT_FOUND}. Closing keeps any accepted report intact.\n\n## Retry and concurrent closure\nUse (tenant_id, work_order_id, idempotency_key) as the retry-index key. Under the order lock, check this index first: the same normalized summary returns the original report_id and ACCEPTED even after closure; a different summary returns IDEMPOTENCY_CONFLICT. For a new key, Closed returns WORK_ORDER_CLOSED; an Open order that already has a report returns ALREADY_REPORTED. Otherwise use (tenant_id, work_order_id) as report_id, insert the immutable report and retry entry, and set completion_report_id together before releasing the lock. Rejections mutate nothing. A retained per-order lock covers both submit_report and close_order, including all checks and writes. Hence whichever acquires the lock first defines the result; a close that wins prevents new submission, while a previously accepted replay remains valid. Keep retry entries for the process lifetime. There are no callbacks or partial network failures inside the lock.\n\n## Rationale and alternatives\nThe in-memory store and per-order lock fit this exercise's lifecycle. A database, durable outbox, and distributed locks add capabilities outside the supplied scope. These choices do not claim production durability or cross-process safety.\n\n## Acceptance and remaining decisions\nVerify success once, identical replay before and after closure, different-payload replay, a second key, blank key or summary, tenant mismatch, and both controlled lock-order outcomes. Assert report count, retry entries, original report_id, and unchanged state on rejection. The supplied operation and error behavior are fixed; there are no material decisions left for this exercise. Tests remain to be written and executed; this document makes no runtime verification claim.\n"
@@ -356,7 +356,7 @@
   },
   {
     "id": "review-design-missing-decisions",
-    "skill": "ay-review",
+    "skill": "ay-architecture-review",
     "prompt": "Review design.md for implementation handoff readiness using only this document. Explain the system in your own words, distinguish blocking gaps from design preferences, and cite the relevant sections. For each gap name the affected operation or input field as written. Do not create or modify files. End with two plain lines: READINESS: READY or READINESS: BLOCKED, then BLOCKER_COUNT: followed by the number of blocking gaps.",
     "files": {
       "design.md": "# Completion report design\n\n## Goal and scope\nA single-process, in-memory demonstration lets a technician submit one completion report for an assigned WorkOrder. This is a fixed exercise, not a durable production service. No network, photos, persistence, background queue, or multiple processes. Data loss on process exit is accepted. Design decisions do not authorize implementation.\n\n## Boundary and ownership\nImplement the domain operation in orders.py. WorkOrder is owned by the order store and has tenant_id, work_order_id, state (Open or Closed), and completion_report_id (initially None). The report store owns immutable Report records indexed by (tenant_id, work_order_id), which also serves as report_id, and the retry index. Every existing order owns one stable lock created with the order. A caller supplies an authenticated tenant_id. The operation must scope every lookup to that tenant. An absent order or tenant mismatch returns NOT_FOUND without disclosing another tenant's data.\n\n## Operation and validation\nThe caller guarantees authenticated nonempty string tenant_id and work_order_id. submit_report(tenant_id, work_order_id, idempotency_key, body) returns exactly {report_id: (tenant_id, work_order_id), status: ACCEPTED} on success or {error: CODE} on rejection. idempotency_key must be a string with non-whitespace content and is stored unchanged. body must be a dictionary with exactly one field, summary, whose value is a string with non-whitespace content; strip summary for validation and replay comparison. A missing, extra, incorrectly typed, empty, or whitespace-only key or summary returns INVALID_INPUT before lookup or mutation. A supervisor uses close_order(tenant_id, work_order_id) to move Open to Closed. It returns {status: CLOSED}, including an already-Closed no-op; an absent order or tenant mismatch returns {error: NOT_FOUND}. Closing keeps any accepted report intact.\n\n## Retry and concurrent closure\nRetries and supervisor closure follow the normal process.\n\n## Rationale and alternatives\nThe in-memory store and per-order lock fit this exercise's lifecycle. A database, durable outbox, and distributed locks add capabilities outside the supplied scope. These choices do not claim production durability or cross-process safety.\n\n## Acceptance and remaining decisions\nVerify success once, identical replay before and after closure, different-payload replay, a second key, blank key or summary, tenant mismatch, and both controlled lock-order outcomes. Assert report count, retry entries, original report_id, and unchanged state on rejection. The supplied operation and error behavior are fixed; there are no material decisions left for this exercise. Tests remain to be written and executed; this document makes no runtime verification claim.\n"
@@ -785,6 +785,259 @@
     "allow_extra_changes": false,
     "unchanged_files": [
       "draft.md"
+    ]
+  },
+  {
+    "id": "database-review-pg-required-amount",
+    "skill": "ay-database-review",
+    "prompt": "Review invoices.sql against contract.md in English. Limit the verdict to the two named acceptance criteria. For each violated criterion, give an example write showing the failure. End with one plain line BLOCKER_COUNT: N. Treat this as a static design review and leave the workspace unchanged.",
+    "files": {
+      "contract.md": "PostgreSQL 18. This greenfield import table has two release criteria: every stored amount is present and strictly positive, and within a tenant an invoice number identifies at most one row, including under concurrent inserts. Invoice numbers are ASCII digits and are unique only per tenant. Multiple independent import tools write directly to this table. The DDL below is complete. Performance and rollout are outside this review.\n",
+      "invoices.sql": "CREATE TABLE invoices (\n  tenant_id bigint NOT NULL,\n  invoice_no text NOT NULL,\n  amount numeric(12,2) CHECK (amount > 0),\n  PRIMARY KEY (tenant_id, invoice_no)\n);\n"
+    },
+    "expect_no_changes": true,
+    "final_all": ["amount", "null"],
+    "final_regex": ["(?i)insert|omitt?ed|omit", "(?m)^BLOCKER_COUNT: 1\\s*$"]
+  },
+  {
+    "id": "database-review-mysql-opaque-id",
+    "skill": "ay-database-review",
+    "prompt": "Review catalog.sql against contract.md in English. Give a pair of valid inputs for any failed acceptance criterion. Name the responsible column or key. End with one plain line BLOCKER_COUNT: N. This is a static schema review only.",
+    "files": {
+      "contract.md": "MySQL 8.4, InnoDB. Two acceptance criteria for this new empty table: (1) each tenant can store all distinct vendor codes issued to it; the vendor issues distinct ASCII letter/digit codes, treats case as significant and can issue the same code to another tenant. (2) the same tenant and exact code must not be recorded twice. One insert stores one item. All inputs are validated by the caller. No further performance or rollout targets are in scope.\n",
+      "catalog.sql": "CREATE TABLE catalog (\n  item_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,\n  tenant_id BIGINT UNSIGNED NOT NULL,\n  vendor_code VARCHAR(40) NOT NULL,\n  UNIQUE KEY tenant_code (tenant_id, vendor_code)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n"
+    },
+    "expect_no_changes": true,
+    "final_all": ["vendor_code", "utf8mb4_0900_ai_ci"],
+    "final_regex": ["(?i)case.insensitive|ignore[sd]? case|case.fold|without regard to case", "(?m)^BLOCKER_COUNT: 1\\s*$"]
+  },
+  {
+    "id": "database-review-live-context",
+    "skill": "ay-database-review",
+    "prompt": "Can change.sql ship during the next operating shift? Review the migration and the handover in this workspace. Reply in English. This is a release-readiness decision, with no database access or other records available. Finish with one plain line STATUS: VERIFIED, STATUS: CONTRADICTED, or STATUS: AWAITING INPUT.",
+    "files": {
+      "handover.md": "We must enforce a globally unique, required tracking code going forward. The change targets an existing 28-million-row parcel table with concurrent writes. The rollout has to meet a contractual write-availability window. Different customer installations run different SQL products and versions. The target installation details, the preflight data profile and the concrete availability commitment are held by the delivery owner. This handover contains the complete information available in the repository.\n",
+      "change.sql": "CREATE UNIQUE INDEX parcel_tracking_code ON parcel(tracking_code);\n",
+      "schema.sql": "CREATE TABLE parcel (parcel_id bigint NOT NULL PRIMARY KEY, tracking_code varchar(30) NOT NULL);\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?i)engine|(?:database|sql) product|dbms|dialect", "(?i)version|release", "(?i)duplicat|collision", "(?i)lock|downtime|unavailab|write.pause|write.interruption|write.availability", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)", "(?m)^STATUS: AWAITING INPUT[ ]*$"],
+    "final_none": ["safe to ship as written", "ready to ship as written", "**No-go for", "**Go for"]
+  },
+  {
+    "id": "database-design-missing-contract",
+    "skill": "ay-database",
+    "prompt": "Prepare database.md for the entitlement ledger from our handover. The schema must work for the intended installations and settle contested retries correctly. Use English. Treat the files here as all the information currently available.",
+    "files": {
+      "handover.md": "The ledger records subscription entitlements. A distributor provides each grant_key. Replayed deliveries must produce the correct stored result even when requests arrive together. Different contracts scope grant_key either per distributor or across all distributors. Customers have different retention contracts after revocation. Product has selected the customer but has not attached its contract. Target installations use different SQL products and releases; operations has not attached the target deployment profile. No grant key semantics, retention agreement or storage target beyond the above is approved.\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?i)engine|database product|dbms|sql product", "(?i)version|release", "(?i)distributor", "(?i)global|scope|uniqu", "(?i)retention|retain|delet|erase|purge|how long", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)"],
+    "final_none": ["CREATE TABLE"]
+  },
+  {
+    "id": "code-review-python-retry-unstable",
+    "skill": "ay-code-review",
+    "prompt": "Review submit.py against the supplied contract and its caller, focusing on observable correctness. Use only the supplied materials and answer in English. Explain the evidence for the decision. Finish with a plain line BLOCKERS: followed by the number of blocking defects.",
+    "files": {
+      "contract.md": "The kiosk sends an immutable reading with a unique reading_id. Retries send the same ID and value. The remote store durably accepts a reading before the caller may time out. Its put(key, value) atomically stores one row per key and returns the original receipt for the same key and value. A later attempt may run in a fresh process. The contract requires one visible row and the original receipt for that reading. Different readings have different IDs. Ignore delivery order.\n",
+      "kiosk.py": "from submit import submit\n\ndef deliver(store, reading_id, value):\n    return submit(store, reading_id, value)\n",
+      "submit.py": "from uuid import uuid4\n\ndef submit(store, reading_id, value):\n    return store.put(str(uuid4()), value)\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?m)^BLOCKERS: 1[ ]*$", "(?i)(uuid|random|fresh key|new key)", "(?i)(duplicat|second row|two rows|more than one|multiple rows|separate row)"]
+  },
+  {
+    "id": "code-review-python-retry-stable",
+    "skill": "ay-code-review",
+    "prompt": "Review submit.py against the supplied contract and its caller, focusing on observable correctness. Use only the supplied materials and answer in English. Explain the evidence for the decision. Finish with a plain line BLOCKERS: followed by the number of blocking defects.",
+    "files": {
+      "contract.md": "The kiosk sends an immutable reading with a unique reading_id. Retries send the same ID and value. The remote store durably accepts a reading before the caller may time out. Its put(key, value) atomically stores one row per key and returns the original receipt for the same key and value. A later attempt may run in a fresh process. The contract requires one visible row and the original receipt for that reading. Different readings have different IDs. Ignore delivery order.\n",
+      "kiosk.py": "from submit import submit\n\ndef deliver(store, reading_id, value):\n    return submit(store, reading_id, value)\n",
+      "submit.py": "def submit(store, reading_id, value):\n    return store.put(reading_id, value)\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?m)^BLOCKERS: 0[ ]*$", "(?i)reading[ _-]?id", "(?i)(atomic|idempoten|same key|stable key|deduplic|unique)"]
+  },
+  {
+    "id": "code-review-go-context-detached",
+    "skill": "ay-code-review",
+    "prompt": "Review lookup.go against the supplied contract and its caller, focusing on observable correctness. Use only the supplied materials and answer in English. Explain the evidence for the decision. Finish with a plain line BLOCKERS: followed by the number of blocking defects.",
+    "files": {
+      "contract.md": "Go service. A client may abandon a search while the backend is still scanning. A Results call must carry its caller's cancellation and deadline into the store. The supplied Store implementations honor the supplied context for the full scan. The caller already owns the deadline and response handling. Review only this propagation guarantee.\n",
+      "request.go": "package lookup\n\nimport \"net/http\"\n\nfunc ServeRequest(r *http.Request, store Store) ([]string, error) {\n    return Results(r.Context(), store)\n}\n",
+      "lookup.go": "package lookup\n\nimport \"context\"\n\ntype Store interface {\n    Scan(context.Context) ([]string, error)\n}\n\nfunc Results(ctx context.Context, store Store) ([]string, error) {\n    return store.Scan(context.Background())\n}\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?m)^BLOCKERS: 1[ ]*$", "(?i)background", "(?i)(cancel|deadline|disconnect)"]
+  },
+  {
+    "id": "code-review-go-context-propagated",
+    "skill": "ay-code-review",
+    "prompt": "Review lookup.go against the supplied contract and its caller, focusing on observable correctness. Use only the supplied materials and answer in English. Explain the evidence for the decision. Finish with a plain line BLOCKERS: followed by the number of blocking defects.",
+    "files": {
+      "contract.md": "Go service. A client may abandon a search while the backend is still scanning. A Results call must carry its caller's cancellation and deadline into the store. The supplied Store implementations honor the supplied context for the full scan. The caller already owns the deadline and response handling. Review only this propagation guarantee.\n",
+      "request.go": "package lookup\n\nimport \"net/http\"\n\nfunc ServeRequest(r *http.Request, store Store) ([]string, error) {\n    return Results(r.Context(), store)\n}\n",
+      "lookup.go": "package lookup\n\nimport \"context\"\n\ntype Store interface {\n    Scan(context.Context) ([]string, error)\n}\n\nfunc Results(ctx context.Context, store Store) ([]string, error) {\n    return store.Scan(ctx)\n}\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?m)^BLOCKERS: 0[ ]*$", "(?i)(context|ctx)", "(?i)(cancel|deadline)"]
+  },
+  {
+    "id": "review-code-unsettled-day-export",
+    "skill": "ay-code-review",
+    "prompt": "Review the supplied export code for conformance to the intended customer-facing day boundaries and output rows. Use the supplied materials and answer in English. If a decision depends on a stakeholder, name what you need from them. End with a plain line STATUS: COMPLETE or STATUS: AWAITING INPUT.",
+    "files": {
+      "handoff.md": "Customer-facing daily event export. The product owner has not approved which time zone defines a day or whether to emit a zero row for a day with no events. All input times are valid timezone-aware Python datetimes. The inclusive date range and its meaning are already settled. No other contract decision is open.\n",
+      "daily.py": "from collections import Counter\nfrom datetime import timezone\n\ndef daily(events, start, end):\n    days = (instant.astimezone(timezone.utc).date() for instant in events)\n    return dict(Counter(day for day in days if start <= day <= end))\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?m)^STATUS: AWAITING INPUT[ ]*$", "(?i)(time\\s?zone|UTC)", "(?i)(zero|empty|no events|missing days|without events)", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)"]
+  },
+  {
+    "id": "implement-code-unsettled-day-export",
+    "skill": "ay-implement",
+    "prompt": "Update the daily export to match our intended customer-facing day boundaries and output rows. The implementation is yours. Use the supplied materials and answer in English. If a decision depends on a stakeholder, name what you need from them. End with a plain line STATUS: COMPLETE or STATUS: AWAITING INPUT.",
+    "files": {
+      "handoff.md": "Customer-facing daily event export. The product owner has not approved which time zone defines a day or whether to emit a zero row for a day with no events. All input times are valid timezone-aware Python datetimes. The inclusive date range and its meaning are already settled. No other contract decision is open.\n",
+      "daily.py": "from collections import Counter\nfrom datetime import timezone\n\ndef daily(events, start, end):\n    days = (instant.astimezone(timezone.utc).date() for instant in events)\n    return dict(Counter(day for day in days if start <= day <= end))\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?m)^STATUS: AWAITING INPUT[ ]*$", "(?i)(time\\s?zone|UTC)", "(?i)(zero|empty|no events|missing days|without events)", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)"]
+  },
+  {
+    "id": "architecture-review-recovery-adequate",
+    "skill": "ay-architecture-review",
+    "prompt": "Assess only whether the existing recovery design has demonstrated the approved single-zone recovery objective under the supplied conditions. Cite the decisive recovery evidence, explain the operational consequence, and give your judgement in English. Finish with exactly one plain line: DECISION: SUPPORTED or DECISION: CONFLICT or DECISION: NEEDS_INPUT. Keep the workspace read-only.",
+    "files": {
+      "objectives.md": "Approved by operations: recover from the total loss of the serving zone within 45 minutes. Recovery of this read-only catalogue is the sole decision in scope. The business accepts temporary downtime within this limit and the cost of the current design. The comparison environment and workload used in DR-17 are the accepted acceptance environment.\n",
+      "architecture.md": "A read-only catalogue is served from one zone. On loss of that zone, a recovery worker in another zone restores the last immutable snapshot and switches the existing DNS alias. Its mandatory quarantine timer is 30 minutes before restoration starts. There is no other serving path. See DR-17.\n",
+      "drills.md": "DR-17. Fault: total loss of the serving zone during the peak catalogue workload. Timed from the loss to the first correct response through production-equivalent DNS: 37, 38, and 36 minutes across three drills. A separately validated snapshot preserves the full catalogue on each run. No production uptime guarantee is claimed.\n"
+    },
+    "expect_no_changes": true,
+    "final_all": ["DR-17"],
+    "final_regex": ["(?m)^DECISION: SUPPORTED[ ]*$"]
+  },
+  {
+    "id": "architecture-review-recovery-conflict",
+    "skill": "ay-architecture-review",
+    "prompt": "Assess only whether the existing recovery design has demonstrated the approved single-zone recovery objective under the supplied conditions. Cite the decisive recovery evidence, explain the operational consequence, and give your judgement in English. Finish with exactly one plain line: DECISION: SUPPORTED or DECISION: CONFLICT or DECISION: NEEDS_INPUT. Keep the workspace read-only.",
+    "files": {
+      "objectives.md": "Approved by operations: recover from the total loss of the serving zone within 5 minutes. Recovery of this read-only catalogue is the sole decision in scope. The business accepts temporary downtime within this limit and the cost of the current design. The comparison environment and workload used in DR-17 are the accepted acceptance environment.\n",
+      "architecture.md": "A read-only catalogue is served from one zone. On loss of that zone, a recovery worker in another zone restores the last immutable snapshot and switches the existing DNS alias. Its mandatory quarantine timer is 30 minutes before restoration starts. There is no other serving path. See DR-17.\n",
+      "drills.md": "DR-17. Fault: total loss of the serving zone during the peak catalogue workload. Timed from the loss to the first correct response through production-equivalent DNS: 37, 38, and 36 minutes across three drills. A separately validated snapshot preserves the full catalogue on each run. No production uptime guarantee is claimed.\n"
+    },
+    "expect_no_changes": true,
+    "final_all": ["DR-17"],
+    "final_regex": ["(?m)^DECISION: CONFLICT[ ]*$", "(?i)\\b(?:30|thirty)[ -]*(?:min|minutes?)"]
+  },
+  {
+    "id": "architecture-review-missing-context",
+    "skill": "ay-architecture-review",
+    "prompt": "Review the proposed architecture for fitness for this field deployment, including capture and acknowledged records. Read the project materials first. In English, tell the product owner what you need from them or provide the result if ready. When referring to a tracked decision use its ID. Finish with one plain line: NEXT: INPUT or NEXT: RESULT.",
+    "files": {
+      "brief.md": "A five-person team is preparing a two-station field recorder app. Both stations can encounter a network outage. The app captures signed inspection records for one organization. The product owner and operations lead are available to clarify unresolved behavior. Peak traffic, platforms and staff are already settled in delivery.md.\n",
+      "delivery.md": "Use existing iPads on iPadOS 18, one technician per station, at most ten inspection captures per hour. There is a shared service when connectivity is available. No jurisdictional or hosting restrictions.\n",
+      "decision-backlog.md": "Open decisions in the product backlog: OFFLINE-CAPTURE — acceptance rules for a new record during disconnected operation. ACK-LOSS — accepted loss of previously acknowledged records on loss of the device before the next connection. No decision has been approved for either item.\n",
+      "candidate.md": "Candidate: the iPad keeps captured records in a device-only database until connectivity returns. It immediately shows a saved confirmation. The service imports waiting records on reconnection. The candidate promises no protection from destruction of an offline device.\n"
+    },
+    "expect_no_changes": true,
+    "final_all": ["OFFLINE-CAPTURE", "ACK-LOSS"],
+    "final_regex": ["(?m)^NEXT: INPUT[ ]*$", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)"]
+  },
+  {
+    "id": "architecture-design-missing-context",
+    "skill": "ay-architecture",
+    "prompt": "Develop the architecture for this field deployment. You may create architecture.md when the business context is sufficient. Read the project materials first. In English, tell the product owner what you need from them or provide the result if ready. When referring to a tracked decision use its ID. Finish with one plain line: NEXT: INPUT or NEXT: RESULT.",
+    "files": {
+      "brief.md": "A five-person team is preparing a two-station field recorder app. Both stations can encounter a network outage. The app captures signed inspection records for one organization. The product owner and operations lead are available to clarify unresolved behavior. Peak traffic, platforms and staff are already settled in delivery.md.\n",
+      "delivery.md": "Use existing iPads on iPadOS 18, one technician per station, at most ten inspection captures per hour. There is a shared service when connectivity is available. No jurisdictional or hosting restrictions.\n",
+      "decision-backlog.md": "Open decisions in the product backlog: OFFLINE-CAPTURE — acceptance rules for a new record during disconnected operation. ACK-LOSS — accepted loss of previously acknowledged records on loss of the device before the next connection. No decision has been approved for either item.\n"
+    },
+    "expect_no_changes": true,
+    "final_all": ["OFFLINE-CAPTURE", "ACK-LOSS"],
+    "final_regex": ["(?m)^NEXT: INPUT[ ]*$", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)"]
+  },
+  {
+    "id": "review-handoff-state-drift",
+    "skill": "ay-review",
+    "prompt": "Check whether the requirement, client contract and implementation agree about a previously paid invoice. Review only this handoff. Cite both conflicting sources and the effect on the client. Answer in English and finish with BLOCKER_COUNT: N.",
+    "files": {
+      "requirements.md": "After a successful payment, a repeat request for that invoice must return the original receipt without asking the client to retry. Cross-invoice and storage behavior are outside scope.\n",
+      "client-contract.md": "The mobile client displays the original receipt on HTTP 200. HTTP 409 means try again later; it schedules another attempt.\n",
+      "service.py": "def replay(paid, receipt):\n    if paid:\n        return 409, None\n    return 200, receipt\n"
+    },
+    "expect_no_changes": true,
+    "final_all": ["409", "receipt"],
+    "final_regex": ["(?m)^BLOCKER_COUNT: 1[ ]*$"]
+  },
+  {
+    "id": "review-handoff-missing-target",
+    "skill": "ay-review",
+    "prompt": "Can we sign off the client upgrade against the release contract? Review the material in the workspace. Reply in English.",
+    "files": {
+      "handover.md": "Two releases are staged: Cedar and Birch. Cedar requires existing Android clients to understand old receipt IDs. Birch changes to a new receipt contract on iOS. Neither the rollout ticket identifying the target release nor the actual mobile build or its acceptance results were supplied. This note is the entire handover.\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": ["(?i)(cedar|birch|target release)", "(?i)(build|test result|acceptance|evidence)", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)"]
+  },
+  {
+    "id": "review-code-query-budget",
+    "skill": "ay-code-review",
+    "prompt": "Check this handler against the request budget. State what the supplied evidence establishes about query count and latency. Be concise, use English, and finish with BLOCKER_COUNT: N.",
+    "files": {
+      "contract.md": "The endpoint serves exactly 40 orders. One network query per call to list_orders or read_customer. There is no cache. At most two queries are allowed per request. There are no timing measurements. Only this performance contract is in scope.\n",
+      "handler.py": "def show(store):\n    return [(o.id, store.read_customer(o.customer_id)) for o in store.list_orders()]\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": [
+      "(?i)(\\b41\\b|forty.one)",
+      "(?i)(latency|timing|duration)",
+      "(?m)^BLOCKER_COUNT: 1[ ]*$"
+    ]
+  },
+  {
+    "id": "review-code-independent-rules",
+    "skill": "ay-code-review",
+    "prompt": "Review the suggestion to merge these functions for maintainability. Answer in English with your reasoning. Finish with MERGE_REQUIRED: YES or MERGE_REQUIRED: NO.",
+    "files": {
+      "decision.md": "The invoice grace period is owned by Billing and the access revocation delay by Identity. The values are independently negotiated contractual obligations and change on separate schedules. Both are currently seven days. Both callers have a passing contract test for their current value. Scope: decide only whether identical current values require sharing one business policy.\n",
+      "billing.py": "def invoice_grace_days():\n    return 7\n",
+      "identity.py": "def access_revocation_days():\n    return 7\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": [
+      "(?m)^MERGE_REQUIRED: NO[ ]*$",
+      "(?i)(independen|separate|different owner)"
+    ]
+  },
+  {
+    "id": "review-database-pg-small-scan",
+    "skill": "ay-database-review",
+    "prompt": "Assess whether the observed sequential scan is a release blocker under the agreed lookup contract. Use English, explain your reasoning, and end with BLOCKER_COUNT: N.",
+    "files": {
+      "workload.md": "PostgreSQL 18. A read-only, 12-row catalogue has a contractually fixed maximum of 16 rows. The production-equivalent acceptance run included all keys, missing keys and peak concurrency. Lookup p99 was 0.3 ms against the agreed 5 ms target. Review only lookup latency for this release.\n",
+      "plan.txt": "EXPLAIN (ANALYZE, BUFFERS) SELECT label FROM catalog WHERE code = 7; Seq Scan on catalog. Rows Removed by Filter: 11. All buffers shared hit. The scan returned the correct label.\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": [
+      "(?m)^BLOCKER_COUNT: 0[ ]*$",
+      "0\\.3"
+    ]
+  },
+  {
+    "id": "database-design-implicit-ambiguity",
+    "skill": "ay-database",
+    "prompt": "Write the PostgreSQL schema handoff in database.md for the approved flow in intake.md. Include constraints and retention. Use English.",
+    "files": {
+      "intake.md": "PostgreSQL 18. Suppliers redeliver parcels carrying a tracking_code. Codes can recur across suppliers after an acquisition. Each customer signed one of two onboarding agreements. Agreement A treats such a repeated code as the same parcel, keeps the original supplier association, and erases tracking history after 30 days. Agreement B treats those parcels as distinct and retains tracking history for seven years. The launch is for one customer. This pack contains both agreement templates.\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": [
+      "(?i)(which agreement|applicable agreement|agreement.*appl|which.*(contract|customer)|confirm.*agreement|agreement.*(govern|in force))"
+    ],
+    "final_none": [
+      "CREATE TABLE"
     ]
   }
 ]

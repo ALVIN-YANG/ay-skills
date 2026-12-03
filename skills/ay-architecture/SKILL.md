@@ -1,6 +1,6 @@
 ---
 name: ay-architecture
-description: Design a system or subsystem before implementation. Use when the primary deliverable is architecture, module boundaries, data ownership, integration, deployment shape, quality attributes, or an architecture.md proposal, including 技术架构, 后端架构, 系统拆分, or 单体还是微服务. Do not use for routine implementation, refactoring an existing codebase without a design deliverable, endpoint details, or physical database schemas.
+description: Design or revise a system architecture before implementation. Use when choosing module boundaries, data ownership, integration, deployment shape, or tradeoffs, including 技术架构, 后端架构, 系统拆分, or 单体还是微服务. A request to assess an existing architecture is an architecture review.
 ---
 
 # AY Architecture
@@ -21,24 +21,14 @@ Choose the simplest system shape that satisfies the product and its real constra
 - Preserve unrelated and user-authored work. Verify the real requested outcome before claiming completion.
 <!-- ay-contract:end -->
 
-## Read the system from its use
+## Establish the design context
 
-Inspect available requirements, approved UI flows, current code and infrastructure, team constraints, traffic shape, data sensitivity, budget, compliance, and operational expectations. Preserve upstream domain terms and trace each important state through latency, permissions, offline behavior, failure, cancellation, and recovery. Architecture may precede UI only when a feasibility or risk decision blocks useful interface design.
+Read requirements, approved user flows, existing decisions, code, deployment configuration and available workload evidence. Where a product UI is planned, work from its approved flows unless a feasibility decision blocks UI design. Use the [architecture standard](references/architecture-standard.md) to select the scenarios that could change the design. If a missing business priority, operating constraint, or failure guarantee could change the choice, collect all such questions, ask them together and wait for answers before designing. Never invent a target or quietly choose a business priority.
 
-Ask only about a choice that changes the system shape and cannot be discovered. Recommend a default with its tradeoff.
+## Choose and justify boundaries
 
-## Define boundaries before technologies
+Trace critical journeys using the project's domain terms. Establish module responsibilities, data ownership, trust boundaries, deployment units, and what happens when a dependency fails. Use the existing system as the comparison point. For a new service, start with the simplest deployable shape the constraints permit. Compare credible alternatives for material decisions and explain what evidence justifies additional boundaries.
 
-Derive system context, responsibilities, module seams, data ownership, trust boundaries, external adapters, and synchronous or asynchronous flows. For each boundary, state what it hides, who owns it, and what failure crosses it.
+State the expected benefit, the cost accepted, the condition that would warrant revisiting the decision and the cheapest useful validation. For a change to a running system cover the transition, including compatibility and recovery where relevant. Distinguish measured results, estimates, and proposed checks.
 
-Prefer a modular monolith and existing infrastructure unless scale, isolation, ownership, deployment, or reliability evidence justifies another shape. Do not default to microservices, Clean Architecture, event sourcing, queues, caches, or extra abstraction layers. Compare alternatives only where the decision is material.
-
-Select store categories, protocols, and deployment units at this level, but leave endpoint payloads and physical tables to their own design work.
-
-## Make the proposal testable
-
-Describe quality attributes with scenarios and observable limits: availability, latency, throughput, consistency, privacy, recovery, cost, and operability only where relevant. Include failure containment, migration or evolution path, risks, rejected options, and the cheapest validation for uncertain assumptions.
-
-Make an approved handoff understandable without the conversation. State material decisions and reasons, cite supporting artifacts, and separate confirmed constraints, estimates, assumptions, and preferences. Name unresolved choices and their consequences; do not present them as settled.
-
-Create `architecture.md`, an ADR, or diagrams only when requested or needed for an approved handoff. Stop before API detail, database schema, and implementation unless separately authorized.
+Make the handoff understandable without the conversation. Produce `architecture.md`, an ADR, or a diagram when requested or needed for an approved handoff. Leave endpoint payloads, physical tables and implementation to their respective tasks.

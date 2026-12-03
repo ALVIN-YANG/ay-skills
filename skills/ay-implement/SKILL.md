@@ -21,19 +21,17 @@ description: Implement and verify an approved product or software change inside 
 
 ## Establish the implementation contract
 
-Check project instructions and working-tree state. Start with approved requirements and acceptance criteria. Trace entry points, affected consumers, and tests. Search for existing rules before adding business logic. Read other material only when it can change an implementation decision. Preserve terms, states, authorization, failure behavior, and data invariants.
+Check project instructions and working-tree state. Read [the code standard](references/code-standard.md) before choosing an implementation. Start with approved requirements and acceptance criteria. Trace entry points, affected consumers, and tests. Search for existing rules before adding business logic. Read other material only when it can change an implementation decision. Preserve approved domain terms, states and failure behavior.
 
 A precise change needs no restated plan.
 
-If material behavior, system shape, data contracts, dependencies, migration, or external actions remain undecided, recommend one approach and wait. Ask only about unresolved decisions that affect this change.
+If material behavior, system shape, data contracts, dependencies, migration, or external actions remain undecided, gather all missing decisions into one focused request. Explain why each answer matters. Wait before proposing a solution that depends on those answers or changing files.
 
 ## Implement coherently
 
 Make the smallest complete change within repository conventions. Preserve behavior outside the approved boundary. Keep tests, configuration, generated artifacts, and migrations coherent.
 
-Each new or changed handwritten source file, including tests, must stay at or below 20,000 bytes. Measure existing targets before editing and final files before delivery. Exempt generated files, vendored code, and lockfiles. Split by responsibility. Propose out-of-scope splits and wait for approval.
-
-Organize code around cohesive responsibilities. Keep a function at one abstraction level and a file or package centered on a recognizable domain capability. Split mixed change reasons, lifecycles, dependencies, or side effects; keep code together when separation creates pass-through files or one-use interfaces. Avoid generic `util`, `common`, `helpers`, or `types` dumping grounds. Keep public surfaces small and names consistent with approved domain terms.
+Measure existing target files before editing and final files before delivery. Apply the file-size rule in the code standard. If a necessary split would expand the approved scope, propose that split and wait.
 
 Add artifacts, abstractions, or dependencies only when requested, repository-required, or needed. Do not translate every upstream artifact mechanically.
 

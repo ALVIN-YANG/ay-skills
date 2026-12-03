@@ -8,4 +8,6 @@ Confirm the deployed major version and current PostgreSQL documentation before m
 - Treat `CREATE INDEX CONCURRENTLY` and other online changes as operational plans with version-specific caveats. They may take longer, wait on transactions, or leave invalid artifacts after failure; rehearse and verify.
 - Use native constraints and transaction isolation for real invariants. Apply row-level security only when the trust and connection model makes database-enforced tenant policy useful.
 
-Primary references: [MVCC](https://www.postgresql.org/docs/current/mvcc-intro.html), [indexes](https://www.postgresql.org/docs/current/indexes.html), [constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), and [CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html).
+For a required positive amount, `CHECK (amount > 0)` permits null. Verify the column's nullability as well. For a query-plan claim, inspect representative parameters and row counts. PostgreSQL can choose a sequential scan on a small table or a multicolumn index even when a leading column is unconstrained. Check the deployed planner and data before prescribing an index.
+
+Primary references: [MVCC](https://www.postgresql.org/docs/current/mvcc-intro.html), [multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html), [constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html), and [CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html).

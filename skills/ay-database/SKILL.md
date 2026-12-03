@@ -1,11 +1,11 @@
 ---
 name: ay-database
-description: Select and design a database-specific logical and physical data model before implementation. Use when the primary deliverable is database choice, tables or collections, keys, constraints, indexes, transactions, concurrency, migration, ERD, DDL, or database.md, including 数据库设计, 表结构, 索引设计, or schema review. Do not use for product requirements, system architecture, API contracts, query debugging, or requests primarily asking to run migrations.
+description: Design or revise a database model and migration plan. Use when choosing a database, defining tables, collections, indexes, transactions, or producing an ERD or DDL, including 数据库设计、设计表结构、编写建表 SQL. Exclude independent reviews of existing schema or migrations and requests to execute DDL.
 ---
 
 # AY Database
 
-Design from invariants and access paths, then apply the actual engine's behavior.
+Design storage for the business rules and workload of the selected engine.
 
 ## Approval contract
 
@@ -21,26 +21,14 @@ Design from invariants and access paths, then apply the actual engine's behavior
 - Preserve unrelated and user-authored work. Verify the real requested outcome before claiming completion.
 <!-- ay-contract:end -->
 
-## Establish the database contract
+## Establish the design inputs
 
-Inspect available requirements, architecture, API, existing schema and migrations. Preserve approved domain terms and invariants. Identify the exact engine and version, deployment model, driver or ORM, migration tool, workload, access paths, consistency, retention, tenancy, scale, security, backup, and recovery constraints. Preserve an existing engine unless evidence justifies migration.
+Read the supplied requirements, architecture, API, schema, migrations and application access paths. Apply the [database standard](references/database-standard.md). If missing or conflicting information would change the design, ask all outstanding material questions together and wait for answers before drafting. Check that each proposed business state, transition, uniqueness scope and nullability rule follows from the supplied contract. If the design depends on an unstated choice, collect it with the other open questions and wait before creating a schema or handoff. Labeling a business assumption does not settle it.
 
-Keep one semantic name per domain concept across related tables and handoffs. Storage casing or contextual forms may differ, such as `work_order_id` and `workOrderId`; document the mapping. Do not create synonyms or let one field name carry different meanings.
+Preserve an existing engine unless the requested outcome justifies a change. When engine choice is open, compare the smallest credible options against the workload and operational constraints. For the selected engine, use [PostgreSQL](references/postgresql.md), [MySQL or MariaDB](references/mysql.md), or [SQLite](references/sqlite.md). Check version-sensitive decisions against the deployed release's primary documentation.
 
-If engine choice is genuinely open, compare the smallest credible options against workload and operations; do not pick by fashion. For PostgreSQL read [PostgreSQL](references/postgresql.md), for MySQL or MariaDB read [MySQL](references/mysql.md), and for SQLite read [SQLite](references/sqlite.md). For another engine, consult its current primary documentation before using engine-specific claims.
+## Deliver the design
 
-## Model invariants, then storage
+Map approved domain terms to storage names consistently across tables and consumers. Show how the model enforces the critical rules, serves the requested reads and writes, and changes safely from the current state. Give the reasoning and a concrete verification case for consequential choices. Preserve the API contract independently of physical storage.
 
-Define entities or aggregates, ownership, lifecycle, identifiers, cardinality, uniqueness, nullability, and deletion or retention semantics. Turn enforceable invariants into database constraints when the engine can express them safely.
-
-Derive tables, collections, keys, indexes, partitions, and denormalization from actual reads, writes, ordering, volume, and contention. State the queries each index serves and the write or storage cost. Do not impose UUIDs, soft deletion, timestamps, normalization, row-level security, or NoSQL universally.
-
-Keep the handoff focused on supplied invariants and access paths. Omit generic engine advice that does not change this design.
-
-Define transaction boundaries, isolation or conflict handling, idempotency support, tenant separation, audit needs, and sensitive-data controls. Keep API response shape independent from physical storage.
-
-## Plan change and proof
-
-For an existing system, cover backfill, compatibility window, locks, online or rebuild behavior, rollback, observability, and integrity checks using the exact engine version. Separate schema design from permission to execute DDL or touch live data.
-
-Create `database.md`, ERD, DDL, or migration design only when requested or required for an approved handoff. Validate representative queries, constraints, concurrent writes, and migration rehearsal. Stop before implementation or live migration unless separately authorized.
+Produce the requested design or handoff. Identify which claims follow from engine semantics, which were exercised and which still need verification. Design approval alone does not authorize live migrations.

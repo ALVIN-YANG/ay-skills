@@ -8,4 +8,6 @@ Confirm the SQLite library version bundled by the application, compile options, 
 - Use declared types and constraints deliberately while accounting for SQLite type affinity and application binding behavior.
 - Plan migrations against the exact version's `ALTER TABLE` support. Rebuild-table migrations need transaction, trigger, view, index, data-copy, integrity, disk-space, and rollback checks.
 
-Primary references: [WAL](https://www.sqlite.org/wal.html), [foreign keys](https://www.sqlite.org/foreignkeys.html), [ALTER TABLE](https://www.sqlite.org/lang_altertable.html), and [isolation](https://www.sqlite.org/isolation.html).
+For a claimed parent-child invariant, inspect how the application opens each connection. A foreign key in the DDL alone does not establish enforcement. For an access-path claim, inspect scans, index searches and temporary sorts with representative inputs. Query plan output formatting can change between library versions.
+
+Primary references: [WAL](https://www.sqlite.org/wal.html), [foreign keys](https://www.sqlite.org/foreignkeys.html), [query plans](https://www.sqlite.org/eqp.html), [ALTER TABLE](https://www.sqlite.org/lang_altertable.html), and [isolation](https://www.sqlite.org/isolation.html).

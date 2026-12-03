@@ -1,0 +1,4 @@
+interface:
+  display_name: "AY Database Review"
+  short_description: "Review schemas, indexes, and migrations"
+  default_prompt: "Use $ay-database-review to review this schema or migration against its business rules, access paths, and engine behavior."

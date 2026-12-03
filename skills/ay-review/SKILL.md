@@ -1,11 +1,9 @@
 ---
 name: ay-review
-description: Review product, UI, architecture, API, database, implementation, or delivery artifacts for intent, correctness, risk, cross-artifact consistency, and proof. Use when a general audit, review-then-fix, 发布前检查, or check spanning several handoffs is requested. Let a dedicated since-commit or pull-request code-review skill lead branch diffs when installed, and yield to specific security or accessibility review.
+description: Compare requirements, design, contracts, implementation and delivery evidence across handoffs. Use when checking 跨环节核对、端到端验收、交付证据 or whether two or more stages agree about a user outcome. Single-domain architecture, schema, and source-code reviews have their own scope.
 ---
 
 # AY Review
-
-Find consequential defects without manufacturing noise. Stay read-only unless fixes are explicitly authorized.
 
 ## Approval contract
 
@@ -21,31 +19,18 @@ Find consequential defects without manufacturing noise. Stay read-only unless fi
 - Preserve unrelated and user-authored work. Verify the real requested outcome before claiming completion.
 <!-- ay-contract:end -->
 
-## Fix the review frame
+## Establish the comparison
 
-Identify the comparison point and originating intent. Read project instructions, working-tree state, relevant artifacts, code, callers, consumers, tests, and delivery claims. Trace important behavior across existing handoffs.
+Identify the user outcome, the agreed scope, and the handoffs to compare. Read the supplied material and its discoverable sources. A single document can contain both sides of a handoff. If the authoritative requirement, relevant artifacts, or release target cannot be established and the answer depends on them, ask for every material missing input in one message. Explain what those inputs let you compare and wait before assessing readiness. A contradiction between two supplied artifacts is itself reviewable.
 
-If the target or behavior is undiscoverable, ask one focused question before claiming spec compliance.
+## Trace a real outcome
 
-For a design handoff, reconstruct the system from the document and its cited sources. Identify decisions an implementer would still have to invent; do not supply missing author context. Separate defects from disagreements with documented tradeoffs. Readiness does not establish approval or runtime correctness.
+Follow one meaningful action from its requirement to the consumer that must observe the result. Check the same identity, state transitions, failure and retry outcomes, and ownership where the action crosses a boundary. Prioritize paths affected by this change. Distinguish an approved exception or explicitly deferred feature from an accidental omission.
 
-## Review what matters
+For each discrepancy, cite both sides, describe the triggering situation and its consequence, and check whether another layer already reconciles the difference. When the task is to identify unresolved decisions in a handoff, name the missing decision and the affected consumer. Leave the choice to its owner.
 
-Check:
-
-- **Intent:** requested behavior, non-goals, missing consumers, scope drift.
-- **Consistency:** user journeys, system boundaries, API contracts, data invariants, and implementation agree where they overlap.
-- **Correctness:** concrete inputs, states, sequences, boundaries, and failure handling.
-- **Structure:** cohesive functions; capability-centered files and packages; small interfaces; consistent domain names; no dumping grounds or pass-through layers.
-- **Risk:** data loss, permissions, security, concurrency, compatibility, migration, rollback, and external effects when relevant.
-- **Evidence:** whether tests exercise the changed path and whether source, build, package, install, deployment, runtime, device, or published proof is being conflated.
-
-Every finding must have an exact location or artifact, a triggering state, a real impact, and evidence that existing guards do not prevent it. Read upstream callers and downstream consumers before reporting. Drop vague concerns and style preferences that do not affect the contract.
-
-For simplification or over-engineering requests, check complexity after correctness and risk. Consider deletion, reuse, standard or native capabilities, installed dependencies, narrower interfaces, and removing speculative flexibility. Propose a specific replacement and explain preserved behavior. Do not grade by line count, invent savings, or sacrifice safeguards and requirements.
+Tie a delivery claim to evidence at the level it asserts. A successful build can support a build claim. An on-device, deployed, or published claim needs evidence for the relevant target and version.
 
 ## Report
 
-Lead with findings ordered by severity. Keep ranges tight and separate blockers from advisory improvements. Then state assumptions and unverified proof surfaces. Zero findings is valid.
-
-Do not apply fixes unless the current request already authorizes them. If it does, follow the approval contract and use the smallest relevant repair or improvement path.
+Lead with confirmed mismatches in order of impact. State the assumptions or missing proof that limit the conclusion and identify the owner of any unresolved decision when known. A consistent handoff can pass even when the artifacts use different names for the same mapped concept. Apply changes only within an explicitly approved repair scope.

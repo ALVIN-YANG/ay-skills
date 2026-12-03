@@ -27,6 +27,12 @@ The handoff checks were informed by the University of Michigan's [Elephant-Goldf
 
 The reviewed repository metadata reported no license, and its tree contained no identifiable license file on 2026-10-12. Only the ideas informed this work; no upstream instructions, templates, scripts, or test data were copied. AY keeps its independent skills, existing approval contract, and optional handoff artifacts.
 
+## Independent domain reviews
+
+The design and review pairs use the same acceptance standard. The distinct roles draw on [Anthropic’s generator and evaluator experiment](https://www.anthropic.com/research/harness-design-long-running-apps). The examples and instructions in AY are original.
+
+Database engine references draw on the scope of [PlanetScale’s MySQL skill](https://github.com/planetscale/database-skills/blob/main/skills/mysql/SKILL.md) and [Supabase’s PostgreSQL skill](https://github.com/supabase/agent-skills/blob/main/skills/supabase-postgres-best-practices/SKILL.md), both MIT. The code pair adapts the practice of matching checks to a stack and its concrete failure modes from [Sentry’s engineering review skill](https://github.com/getsentry/skills/blob/main/skills/code-review/SKILL.md) (Apache-2.0) and [Vercel’s React performance skill](https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/SKILL.md) (MIT). Architecture scenarios draw on [Microsoft’s tradeoff matrix](https://github.com/microsoft/skills/blob/main/.github/skills/cloud-solution-architect/SKILL.md) (MIT) and [AWS workload reviews](https://github.com/aws/agent-toolkit-for-aws/blob/main/skills/core-skills/aws-well-architected-review/SKILL.md) (Apache-2.0).
+
 ## App Store screenshots
 
 The screenshot workflow was informed by MIT-licensed [app-store-screenshots](https://github.com/ParthJadhav/app-store-screenshots), [Shotsmith](https://github.com/gyugyu86/app-store-screenshot-studio), [ai-appshots](https://github.com/thiagoperes/ai-appshots), and [fastlane](https://github.com/fastlane/fastlane).

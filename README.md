@@ -6,7 +6,7 @@
 
 [简体中文](README.zh-CN.md)
 
-AY Skills is a set of sixteen standalone skills for coding agents. Each skill defines when the agent can proceed, when a decision needs your approval, and what evidence counts as done.
+AY Skills is a set of nineteen standalone skills for coding agents. Each skill defines when the agent can proceed, when a decision needs your approval, and what evidence counts as done.
 
 ## Quick start
 
@@ -53,7 +53,10 @@ The skills are independent. They do not require a router, shared runtime, modes,
 | [`ay-implement`](skills/ay-implement/SKILL.md) | Implement an approved change and verify the result |
 | [`ay-fix`](skills/ay-fix/SKILL.md) | Confirm a bug's cause, then make the smallest useful repair |
 | [`ay-improve`](skills/ay-improve/SKILL.md) | Refactor or optimize from a measured baseline |
-| [`ay-review`](skills/ay-review/SKILL.md) | Review product and delivery artifacts without silently editing them |
+| [`ay-database-review`](skills/ay-database-review/SKILL.md) | Review a schema, access paths, concurrency, and migrations for its engine |
+| [`ay-code-review`](skills/ay-code-review/SKILL.md) | Review implementation, regressions, maintainability, and performance in the actual stack |
+| [`ay-architecture-review`](skills/ay-architecture-review/SKILL.md) | Evaluate architectural decisions against business and failure scenarios |
+| [`ay-review`](skills/ay-review/SKILL.md) | Trace an outcome across requirements, design, contracts, implementation, and delivery evidence |
 
 ### Specialized work
 
@@ -93,7 +96,7 @@ Development commands and the limits of each proof layer are in [CONTRIBUTING.md]
 
 ## Other install options
 
-Install all sixteen skills for Codex and Claude Code:
+Install all nineteen skills for Codex and Claude Code:
 
 ```bash
 npx skills@latest add ALVIN-YANG/ay-skills -s '*' -a codex claude-code -g -y

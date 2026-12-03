@@ -6,7 +6,7 @@
 
 [English](README.md)
 
-AY Skills 是十六个可以单独安装的 coding-agent Skill。每个 Skill 都写清楚三件事：什么时候可以直接做，什么决定需要你确认，做到哪一步才算有证据。
+AY Skills 是十九个可以单独安装的 coding-agent Skill。每个 Skill 都写清楚三件事：什么时候可以直接做，什么决定需要你确认，做到哪一步才算有证据。
 
 ## 快速开始
 
@@ -53,7 +53,10 @@ npx skills@latest add ALVIN-YANG/ay-skills
 | [`ay-implement`](skills/ay-implement/SKILL.md) | 落地确认过的变更并验证结果 |
 | [`ay-fix`](skills/ay-fix/SKILL.md) | 确认 Bug 根因，再做最小有效修复 |
 | [`ay-improve`](skills/ay-improve/SKILL.md) | 从真实基线出发重构或优化 |
-| [`ay-review`](skills/ay-review/SKILL.md) | 只读检查产品、设计、代码和交付结果 |
+| [`ay-database-review`](skills/ay-database-review/SKILL.md) | 按引擎独立审查表、查询路径、并发与迁移 |
+| [`ay-code-review`](skills/ay-code-review/SKILL.md) | 按语言和框架核对实现、回归、可维护性与性能 |
+| [`ay-architecture-review`](skills/ay-architecture-review/SKILL.md) | 按业务场景检验架构选择和故障后果 |
+| [`ay-review`](skills/ay-review/SKILL.md) | 跨需求、设计、接口、实现和交付证据核对同一结果 |
 
 ### 专项工作
 
@@ -92,7 +95,7 @@ AY：已按确认范围完成并通过相关测试。离线写入仍不在本次
 
 ## 其他安装方式
 
-给 Codex 和 Claude Code 安装全部十六个 Skill：
+给 Codex 和 Claude Code 安装全部十九个 Skill：
 
 ```bash
 npx skills@latest add ALVIN-YANG/ay-skills -s '*' -a codex claude-code -g -y

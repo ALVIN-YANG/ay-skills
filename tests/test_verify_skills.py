@@ -22,6 +22,20 @@ class VerifySkillsTests(unittest.TestCase):
     def test_repository_passes(self) -> None:
         self.assertEqual(verify_skills.validate(ROOT), [])
 
+    def test_standalone_review_copy_cannot_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for source, copy in verify_skills.review_standard_paths(root):
+                for path in (source, copy):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"same")
+            changed = root / "skills/ay-database-review/references/mysql.md"
+            changed.write_bytes(b"different")
+            errors = []
+            verify_skills.validate_review_standards(root, errors)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("ay-database-review/references/mysql.md", errors[0])
+
     def test_contract_drift_is_detected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory) / "checkout"

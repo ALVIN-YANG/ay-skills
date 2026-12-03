@@ -10,7 +10,7 @@
 ay-product → ay-ui → ay-architecture → ay-api → ay-database → ay-implement → ay-write
 ```
 
-这不是强制流水线。技术可行性会阻塞 UI 时，可以提前做架构。有其他客户端消费接口变化时，用 `ay-write` 编写联调文档。需要只读检查时再用 `ay-review`。每个 Skill 也能从已有输入单独工作。
+这不是强制流水线。技术可行性会阻塞 UI 时，可以提前做架构。有其他客户端消费接口变化时，用 `ay-write` 编写联调文档。需要跨环节核对时使用 `ay-review`。每个 Skill 也能从已有输入单独工作。
 
 ## 容易混淆的情况
 
@@ -29,7 +29,10 @@ ay-product → ay-ui → ay-architecture → ay-api → ay-database → ay-imple
 | 生成并安装 Apple AppIcon 或 `.icns` | 有专用 Apple 图标 Skill 时由它主导；开放的隐喻和方向由 `ay-icon` 主导 |
 | 只诊断故障，不要求修复 | 专用诊断流程；需要一并修复时用 `ay-fix` |
 | 选择或深化模块接口与边界 | 专用代码库设计 Skill；边界确认后再用 `ay-improve` |
-| 从某个 commit、分支或 merge base 评审代码 | 专用 diff 评审 Skill；跨产品和交付物时用 `ay-review` |
+| 审查表、约束、索引或迁移 | `ay-database-review`，按实际引擎及版本取证 |
+| 审查实现、代码质量或性能 | `ay-code-review`。指定以固定提交按原需求和仓库规范检查差异时，可用专门的 diff 评审工具 |
+| 评估架构取舍和风险 | `ay-architecture-review`，按业务与故障场景评估 |
+| 核对需求、设计、实现、交付声明之间的差异 | `ay-review` |
 | 撰写或修改中文、英文作品 | `ay-write`，纯文字文章也由它负责；用户明确选用其他技能时尊重该选择 |
 | 把助手刚才的回答重新讲简短 | 专用回答改写 Skill，不触发文章创作流程 |
 

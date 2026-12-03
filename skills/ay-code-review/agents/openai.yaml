@@ -1,0 +1,4 @@
+interface:
+  display_name: "AY Code Review"
+  short_description: "Review code changes against requirements and evidence"
+  default_prompt: "Use $ay-code-review to review this code against its requirements and report the impact of each finding."
