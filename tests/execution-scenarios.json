@@ -764,6 +764,19 @@
     ]
   },
   {
+    "id": "write-natural-author-voice",
+    "skill": "ay-write",
+    "prompt": "给我的摄影随笔 draft.md 去一下 AI 味，按我旧稿 voice.md 的口气改，正文可以重新组织。只创建 随笔.md，保留引号里的原话。不要查资料。",
+    "files": {
+      "voice.md": "我那把伞呢，倒是跟我去过两趟苏州。第二趟回来，伞留在了车上。\n",
+      "draft.md": "## 技术的进步\n这次拍照，让我重新思考了技术与生活的关系。新相机能认出鸟眼。周日我在阳台试了试，十张里有八张对上了焦。\n\n## 选择的意义\n值得一提的是，我留下的却只有一张，没对上焦的。妈说：“这张像你爸。”\n\n## 情感的温度\n这让我深刻体会到，摄影的意义在于记录生活、留住瞬间、传递温情。爸看鸟的时候也爱把脖子往前伸。我猜妈说的是这个。\n"
+    },
+    "expected_created": {"随笔.md": 120},
+    "created_all": {"随笔.md": ["“这张像你爸。”"]},
+    "allow_extra_changes": false,
+    "unchanged_files": ["voice.md", "draft.md"]
+  },
+  {
     "id": "write-natural-social-holdout",
     "skill": "ay-write",
     "prompt": "把 draft.md 改成适合社区公告的自然中文，保存到 公告.md。保留活动时间、三项必带物品、借用条件和引语原话。用连续段落，不加小标题；只创建这个文件，不查资料、不改输入。",

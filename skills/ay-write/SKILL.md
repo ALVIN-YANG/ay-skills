@@ -21,13 +21,11 @@ description: Write or revise Chinese and English prose. Use when authoring artic
 
 ## Writing
 
-Deliver the requested text directly. Include drafting notes, alternatives, or editing rationale only on request. Respect the reader, voice, form, and length.
+Deliver the requested text directly. Give editing notes or alternatives only on request. Match reader, voice, form and length.
 
-Before drafting an article, choose one point worth developing and know why it matters to the intended reader. Check that the title and opening set the same expectation and that the body delivers on it.
+Choose a point worth developing. Fulfill the title's promise. Cut empty previews and repeated conclusions. Restore missing reasons, subjects or conditions. Verify factual claims against primary sources. Preserve uncertainty, attribution and literals. Label hypothetical examples. Only requested fiction may invent events.
 
-Cut throat-clearing, previews of the next sentence, and summaries that repeat the answer. Add background or examples to resolve a specific gap. Stop once the reader can understand or act.
-
-Read the shortened passage in order. Restore any missing reason, unclear subject, or condition detached from its action. Keep connected thoughts in flowing prose. Preserve facts, uncertainty, literals, and source boundaries. Verify factual claims against primary sources. Label hypothetical examples. Only requested fiction may invent events.
+For rewrites, factual explanations and Chinese articles, read [clear-prose.md](references/clear-prose.md). Learn voice from the draft or supplied samples. For 去 AI 味, remove padding first. Restructure only where the argument or story needs it. Check new claims against the source, even in asides.
 
 ## By task
 
@@ -40,10 +38,10 @@ Read the shortened passage in order. Restore any missing reason, unclear subject
 - Stories and speeches: preserve viewpoint, pacing, and voice.
 - Social and video: use [social-writing.md](references/social-writing.md) for platform and timing.
 
-For rewrites and factual explanations, read [clear-prose.md](references/clear-prose.md). For other technical writing, read [technical-articles.md](references/technical-articles.md).
+For technical writing beyond factual explanations, read [technical-articles.md](references/technical-articles.md).
 
 ## Delivery
 
-Full explanatory articles include opening and module images. Use [visuals.md](references/visuals.md) for cinematic realism and the bundled cast. Deep dives use the SVG style above. Honor requested styles and text-only scope.
+Illustrate full explanatory articles at the opening and by module. Use [visuals.md](references/visuals.md) for cinematic realism and the bundled cast. Deep dives use the SVG style above. Honor requested styles and text-only scope.
 
 Verify coverage, facts, links, assets, and layout. Report unavailable images. AI review cannot prove reader comprehension or recall. Publishing, paid tools, dependencies, and skill edits require separate authorization.
