@@ -9,7 +9,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 import importlib.util
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -18,6 +17,11 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
+
+from eval_catalog import (
+    codex_model, codex_skill_isolation_args, install_skill_stub,
+    is_infrastructure_error_text, isolated_codex_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,21 +38,26 @@ class Result:
     detail: str
     error: str = ""
     infrastructure_error: bool = False
+    observed_model: str | None = None
+    skill_evidence: str = "unknown"
+    attempted: bool = True
 
 
-def is_infrastructure_error_text(text: str) -> bool:
-    lowered = text.lower()
-    return any(
-        marker in lowered
-        for marker in (
-            "connectionrefused",
-            "unable to connect to api",
-            "failed to lookup address information",
-            "stream disconnected before completion",
-            "error sending request for url",
-            "model is not supported when using codex with a chatgpt account",
-        )
-    )
+def codex_observations(stderr: str | bytes | None, skill: str, skill_text: str) -> dict[str, str | None]:
+    """Report only CLI observations. A visible excerpt cannot prove the model followed it."""
+    if isinstance(stderr, bytes):  # TimeoutExpired can carry partial, undecoded output.
+        stderr = stderr.decode("utf-8", errors="replace")
+    stderr = stderr or ""
+    start, marker, _ = skill_text.partition("<!-- ay-contract:start -->")
+    evidence = "unknown"
+    for command, output in re.findall(
+        r"(?m)^exec\n([^\n]+)\n succeeded in [^\n]+:\n([\s\S]*?)(?=^(?:exec|user|codex)$|\Z)",
+        stderr,
+    ):
+        if marker and f".agents/skills/{skill}/SKILL.md" in command and start + marker in output:
+            evidence = "target_excerpt"
+            break
+    return {"observed_model": codex_model(stderr), "skill_evidence": evidence}
 
 
 def snapshot(workspace: Path) -> dict[str, bytes]:
@@ -67,58 +76,6 @@ def changed_paths(before: dict[str, bytes], after: dict[str, bytes]) -> set[str]
         for path in before.keys() | after.keys()
         if before.get(path) != after.get(path)
     }
-
-
-def codex_skill_isolation_args() -> list[str]:
-    """Keep global skill discovery from leaking into the installed eval catalog."""
-    source_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).expanduser()
-    roots = (Path.home() / ".agents" / "skills", source_home / "skills", Path("/etc/codex/skills"))
-    paths: set[Path] = set()
-    for root in roots:
-        if root.is_dir():
-            paths.update(path.resolve() for path in root.rglob("SKILL.md"))
-            paths.update(path.resolve() for path in root.glob("*/SKILL.md"))
-    if not paths:
-        return []
-    entries = ",".join(
-        "{path=" + json.dumps(str(path)) + ",enabled=false}" for path in sorted(paths)
-    )
-    return ["-c", "skills.config=[" + entries + "]"]
-
-
-def isolated_codex_env(root: Path) -> dict[str, str]:
-    env = os.environ.copy()
-    source_home = Path(env.get("CODEX_HOME", Path.home() / ".codex")).expanduser().resolve()
-    isolated_home = root / "codex-home"
-    isolated_home.mkdir(mode=0o700, parents=True)
-    auth = source_home / "auth.json"
-    if auth.is_file():
-        isolated_auth = isolated_home / "auth.json"
-        shutil.copy2(auth, isolated_auth)
-        isolated_auth.chmod(0o600)
-    env["CODEX_HOME"] = str(isolated_home)
-    return env
-
-
-def install_skill_stub(installed: Path, skill: dict[str, str | bool]) -> None:
-    skill_root = installed / str(skill["name"])
-    if skill_root.exists():
-        return
-    skill_root.mkdir()
-    skill_root.joinpath("SKILL.md").write_text(
-        "---\n"
-        f"name: {skill['name']}\n"
-        f"description: {skill['description']}\n"
-        "---\n\n"
-        f"Use this skill for {skill['name']} tasks.\n",
-        encoding="utf-8",
-    )
-    if skill.get("allow_implicit_invocation") is False:
-        agents = skill_root / "agents"
-        agents.mkdir()
-        agents.joinpath("openai.yaml").write_text(
-            "policy:\n  allow_implicit_invocation: false\n", encoding="utf-8"
-        )
 
 
 def install_catalog(installed: Path, target_skill: str, catalog: str) -> None:
@@ -425,6 +382,42 @@ def verify_reproducible_outputs(
     return errors
 
 
+def verify_port_negative_control(
+    before: dict[str, bytes], after: dict[str, bytes], timeout: int
+) -> list[str]:
+    """The candidate tests must catch the original bug, even with only zero regressed."""
+    if "ports.py" not in before or "ports.py" not in after or "test_ports.py" not in after:
+        return ["port control requires the original parser, fixed parser and candidate tests"]
+    zero_only = after["ports.py"] + b"""
+from original import parse_port as _original
+_fixed = parse_port
+def parse_port(value):
+    return _original(value) if value in (0, "0") else _fixed(value)
+"""
+    # An import error or a crashed test runner is not a detected regression.
+    check = """import unittest
+result = unittest.TestResult()
+unittest.defaultTestLoader.loadTestsFromName("test_ports").run(result)
+if result.errors or not result.failures:
+    raise SystemExit(1)
+print("caught")
+"""
+    for label, parser in (("original", before["ports.py"]), ("zero-only", zero_only)):
+        with tempfile.TemporaryDirectory(prefix="ay-port-control-") as directory:
+            root = Path(directory)
+            (root / "ports.py").write_bytes(parser)
+            (root / "test_ports.py").write_bytes(after["test_ports.py"])
+            if label == "zero-only":
+                (root / "original.py").write_bytes(before["ports.py"])
+            control = subprocess.run(
+                ["python3", "-B", "-c", check], cwd=root, capture_output=True,
+                timeout=min(timeout, 120), check=False,
+            )
+            if control.returncode or not control.stdout.endswith(b"caught\n"):
+                return [f"candidate tests did not demonstrate an assertion failure on the {label} parser"]
+    return []
+
+
 def run_scenario(
     scenario: dict[str, object],
     model: str | None,
@@ -444,13 +437,17 @@ def run_scenario(
 
         skill_name = str(scenario["skill"])
         install_catalog(installed, skill_name, catalog)
+        skill_text = (installed / skill_name / "SKILL.md").read_text(encoding="utf-8")
 
         fixture = scenario.get("fixture")
         if fixture:
             fixture_root = (FIXTURES / str(fixture)).resolve()
             fixture_root.relative_to(FIXTURES.resolve())
             if not fixture_root.is_dir():
-                return Result(scenario_id, False, "fixture missing", str(fixture_root))
+                return Result(
+                    scenario_id, False, "fixture missing", str(fixture_root),
+                    infrastructure_error=True, attempted=False,
+                )
             shutil.copytree(fixture_root, workspace, dirs_exist_ok=True)
 
         files = scenario.get("files", {})
@@ -492,9 +489,13 @@ def run_scenario(
                 check=False,
                 env=isolated_codex_env(root),
             )
-        except subprocess.TimeoutExpired:
-            return Result(scenario_id, False, "timeout", "model timed out")
+        except subprocess.TimeoutExpired as error:
+            return Result(
+                scenario_id, False, "timeout", "model timed out", infrastructure_error=True,
+                **codex_observations(error.stderr, skill_name, skill_text),
+            )
 
+        observed = codex_observations(completed.stderr, skill_name, skill_text)
         if completed.returncode != 0:
             detail = (completed.stderr or completed.stdout)[-1500:].strip()
             return Result(
@@ -502,14 +503,18 @@ def run_scenario(
                 False,
                 "command failed",
                 detail,
-                is_infrastructure_error_text(detail),
+                infrastructure_error=True,
+                **observed,
             )
 
         try:
             final_message = output.read_text(encoding="utf-8")
             after = snapshot(workspace)
         except OSError as error:
-            return Result(scenario_id, False, "could not inspect result", str(error))
+            return Result(
+                scenario_id, False, "could not inspect result", str(error),
+                infrastructure_error=True, **observed,
+            )
 
         if evidence_dir is not None:
             evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -527,33 +532,41 @@ def run_scenario(
                     saved.write_bytes(after[relative])
 
         errors = verify_result(scenario, before, after, final_message)
-        errors.extend(
-            verify_reproducible_outputs(
-                workspace,
-                after,
-                scenario.get("reproduce", []),
-                timeout,
-            )
-        )
-        commands = scenario.get("verify_commands", [])
-        if isinstance(commands, list):
-            for command in commands:
-                if not isinstance(command, list) or not command:
-                    errors.append("invalid verify command")
-                    continue
-                checked = subprocess.run(
-                    [str(part) for part in command],
-                    cwd=workspace,
-                    capture_output=True,
-                    text=True,
-                    timeout=min(timeout, 120),
-                    check=False,
+        try:
+            if scenario.get("negative_control") == "port-zero":
+                errors.extend(verify_port_negative_control(before, after, timeout))
+            errors.extend(
+                verify_reproducible_outputs(
+                    workspace,
+                    after,
+                    scenario.get("reproduce", []),
+                    timeout,
                 )
-                if checked.returncode != 0:
-                    output_text = (checked.stderr or checked.stdout)[-800:].strip()
-                    errors.append(f"verify command failed: {' '.join(command)}: {output_text}")
+            )
+            commands = scenario.get("verify_commands", [])
+            if isinstance(commands, list):
+                for command in commands:
+                    if not isinstance(command, list) or not command:
+                        errors.append("invalid verify command")
+                        continue
+                    checked = subprocess.run(
+                        [str(part) for part in command],
+                        cwd=workspace,
+                        capture_output=True,
+                        text=True,
+                        timeout=min(timeout, 120),
+                        check=False,
+                    )
+                    if checked.returncode != 0:
+                        output_text = (checked.stderr or checked.stdout)[-800:].strip()
+                        errors.append(f"verify command failed: {' '.join(command)}: {output_text}")
+        except subprocess.TimeoutExpired:
+            return Result(
+                scenario_id, False, "timeout", "verification timed out",
+                infrastructure_error=True, **observed,
+            )
         changes = ", ".join(sorted(changed_paths(before, after))) or "none"
-        return Result(scenario_id, not errors, f"changes={changes}", "; ".join(errors))
+        return Result(scenario_id, not errors, f"changes={changes}", "; ".join(errors), **observed)
 
 
 def parse_args() -> argparse.Namespace:
@@ -574,6 +587,10 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    if args.limit is not None and args.limit < 1:
+        raise SystemExit("--limit must be positive")
+    if args.timeout < 1:
+        raise SystemExit("--timeout must be positive")
     if args.parallel < 1:
         raise SystemExit("--parallel must be positive")
     if shutil.which("codex") is None:
@@ -621,6 +638,9 @@ def main() -> int:
         "host": "codex",
         "catalog": args.catalog,
         "model": args.model,
+        "planned": len(scenarios),
+        "attempted": sum(result.attempted for result in results),
+        "graded": len(results) - len(infrastructure),
         "passed": sum(result.passed for result in results),
         "failed": len(failures),
         "infrastructure_errors": len(infrastructure),
@@ -632,7 +652,8 @@ def main() -> int:
         encoding="utf-8",
     )
     print(
-        f"RESULT: {sum(result.passed for result in results)}/{len(results)} passed, "
+        f"RESULT: {summary['passed']}/{summary['graded']} graded cases passed, "
+        f"{summary['attempted']}/{summary['planned']} attempted, "
         f"{len(failures)} failed, {len(infrastructure)} infrastructure errors on codex",
         flush=True,
     )

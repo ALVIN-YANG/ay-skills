@@ -340,6 +340,8 @@ def validate_execution_scenarios(root: Path, errors: list[str]) -> None:
         if skill not in EXPECTED_SKILLS:
             errors.append(f"{scenario_id}: invalid execution skill {skill!r}")
         covered.add(skill)
+        if "negative_control" in scenario and scenario["negative_control"] != "port-zero":
+            errors.append(f"{scenario_id}: unrecognized negative control")
         if not isinstance(scenario.get("files"), dict):
             errors.append(f"{scenario_id}: files must be an object")
         if "$ay-" in str(scenario.get("prompt", "")):

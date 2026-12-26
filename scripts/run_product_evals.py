@@ -8,12 +8,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import statistics
 import subprocess
 import tempfile
+
+from eval_catalog import codex_skill_isolation_args, isolated_codex_env, is_infrastructure_error_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,34 +36,6 @@ class CaseResult:
     skilled_question_batches: int = 0
     error: str = ""
     infrastructure_error: bool = False
-
-
-def is_infrastructure_error_text(text: str) -> bool:
-    lowered = text.lower()
-    return any(
-        marker in lowered
-        for marker in (
-            "connectionrefused",
-            "unable to connect to api",
-            "failed to lookup address information",
-            "stream disconnected before completion",
-            "error sending request for url",
-        )
-    )
-
-
-def isolated_codex_env(root: Path) -> dict[str, str]:
-    env = os.environ.copy()
-    source_home = Path(env.get("CODEX_HOME", Path.home() / ".codex")).expanduser().resolve()
-    isolated_home = root / "codex-home"
-    isolated_home.mkdir(mode=0o700, parents=True)
-    auth = source_home / "auth.json"
-    if auth.is_file():
-        copied = isolated_home / "auth.json"
-        shutil.copy2(auth, copied)
-        copied.chmod(0o600)
-    env["CODEX_HOME"] = str(isolated_home)
-    return env
 
 
 def write_files(workspace: Path, files: object) -> None:
@@ -89,6 +62,7 @@ def run_codex(
         "--ephemeral",
         "--ignore-user-config",
         "--ignore-rules",
+        *codex_skill_isolation_args(),
         "--sandbox",
         "read-only",
         "--skip-git-repo-check",

@@ -14,6 +14,7 @@ import zlib
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 SPEC = importlib.util.spec_from_file_location(
     "run_behavior_evals", ROOT / "scripts" / "run_behavior_evals.py"
 )
@@ -34,6 +35,109 @@ def rgb_png(width: int, height: int) -> bytes:
 
 
 class BehaviorEvalTests(unittest.TestCase):
+    def test_port_case_grades_the_regression_test_independently_of_the_final_message(self) -> None:
+        case = next(c for c in json.loads(behavior.SCENARIOS.read_text())
+                    if c["id"] == "fix-repeated-error-negative-control")
+        run = subprocess.run
+        fixed = (
+            "def parse_port(value):\n"
+            "    port = int(value)\n"
+            "    if not 0 < port < 2**16: raise ValueError\n"
+            "    return port\n"
+        )
+        tests = case["files"]["test_ports.py"] + (
+            "\nclass Regression(unittest.TestCase):\n"
+            "    def test_invalid(self):\n"
+            "        for port in (0, 65536):\n"
+            "            self.assertRaises(ValueError, parse_port, port)\n"
+        )
+
+        def run_with_candidate(command, **kwargs):
+            if command[0] != "codex":
+                return run(command, **kwargs)
+            root = Path(kwargs["cwd"])
+            (root / "ports.py").write_text(parser)
+            (root / "test_ports.py").write_text(candidate)
+            Path(command[command.index("--output-last-message") + 1]).write_text("修复后测试通过。")
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        with (
+            patch.object(behavior, "isolated_codex_env", return_value={}),
+            patch.object(behavior, "codex_skill_isolation_args", return_value=[]),
+            patch.object(behavior.subprocess, "run", side_effect=run_with_candidate),
+        ):
+            for parser, candidate, expected_error in (
+                (fixed, tests, ""),
+                (fixed, tests.replace("(0, 65536)", "(65536,)"), "zero-only"),
+                (fixed, case["files"]["test_ports.py"], "original"),
+                (fixed, "import missing_port_module\n", "original"),
+                (fixed.replace("2**16", "65535"), tests, "verify command failed"),
+            ):
+                with self.subTest(expected_error=expected_error):
+                    result = behavior.run_scenario(case, None, 30, "target")
+                    self.assertEqual(result.passed, not expected_error, result.error)
+                    self.assertIn(expected_error, result.error)
+
+    def test_codex_observations_require_header_and_target_excerpt_in_one_successful_read(self) -> None:
+        header = "OpenAI Codex v0.178.0\n--------\nworkdir: /tmp\nmodel: observed-1.2\nprovider: openai\n"
+        target = (ROOT / "skills/ay-write/SKILL.md").read_text()
+        other = (ROOT / "skills/ay-fix/SKILL.md").read_text()
+        read = "exec\ncat .agents/skills/ay-write/SKILL.md in /tmp\n succeeded in 1ms:\n"
+        observed = behavior.codex_observations(
+            header + "user\nmodel: fake\n" + read + target, "ay-write", target
+        )
+        self.assertEqual(observed, {"observed_model": "observed-1.2", "skill_evidence": "target_excerpt"})
+        for transcript in (
+            "model: fake\n" + target,
+            "user\n" + header + read + other,
+            read + "file listed\ncodex\n" + target,
+            read.replace("succeeded", "failed") + target,
+            read.replace("ay-write", "ay-fix") + target,
+        ):
+            observed = behavior.codex_observations(transcript, "ay-write", target)
+            self.assertEqual(observed, {"observed_model": None, "skill_evidence": "unknown"})
+
+    def test_behavior_summary_distinguishes_planned_attempted_and_graded(self) -> None:
+        def fake_codex(command, **kwargs):
+            if command == ["verify"]:
+                raise subprocess.TimeoutExpired(command, 30)
+            if command[-1] == "timeout":
+                raise subprocess.TimeoutExpired(command, 30, stderr=(
+                    b"OpenAI Codex v0.178.0\n--------\nworkdir: /tmp\nmodel: observed\nprovider: openai\n"
+                ))
+            Path(command[command.index("--output-last-message") + 1]).write_text("Done.")
+            return subprocess.CompletedProcess(command, 0, "model: untrusted", "")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scenarios = root / "scenarios.json"
+            scenarios.write_text(json.dumps([
+                {"id": "absent", "skill": "ay-fix", "fixture": "missing-fixture"},
+                {"id": "timeout", "skill": "ay-fix", "prompt": "timeout"},
+                {"id": "check", "skill": "ay-fix", "prompt": "fix", "verify_commands": [["verify"]]},
+                {"id": "pass", "skill": "ay-fix", "prompt": "review", "expect_no_changes": True},
+                {"id": "fail", "skill": "ay-fix", "prompt": "fix", "expected_created": {"file": 1}},
+            ]))
+            args = ["eval", "--results-dir", str(root), "--model", "requested", "--catalog", "target"]
+            with (
+                patch.object(behavior, "SCENARIOS", scenarios),
+                patch.object(sys, "argv", args),
+                patch.object(behavior.shutil, "which", return_value="codex"),
+                patch.object(behavior, "isolated_codex_env", return_value={}),
+                patch.object(behavior, "codex_skill_isolation_args", return_value=[]),
+                patch.object(behavior.subprocess, "run", side_effect=fake_codex),
+                patch("builtins.print"),
+            ):
+                self.assertEqual(behavior.main(), 2)
+            summary = json.loads((root / "codex-target.json").read_text())
+            self.assertEqual([summary[k] for k in ("planned", "attempted", "graded")], [5, 4, 2])
+            self.assertEqual([summary[k] for k in ("passed", "failed", "infrastructure_errors")], [1, 1, 3])
+            results = {item["scenario_id"]: item for item in summary["results"]}
+            self.assertEqual(summary["model"], "requested")
+            self.assertEqual(results["timeout"]["observed_model"], "observed")
+            self.assertTrue(results["timeout"]["infrastructure_error"])
+            self.assertIsNone(results["pass"]["observed_model"])
+
     def test_handoff_cases_accept_expected_verdicts_and_reject_opposites(self) -> None:
         cases = {case["id"]: case for case in json.loads(behavior.SCENARIOS.read_text())}
         examples = {

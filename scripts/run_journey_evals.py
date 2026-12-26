@@ -93,6 +93,7 @@ def run_prompt(
         "--ephemeral",
         "--ignore-user-config",
         "--ignore-rules",
+        *behavior.codex_skill_isolation_args(),
         "--sandbox",
         "workspace-write",
         "--skip-git-repo-check",
