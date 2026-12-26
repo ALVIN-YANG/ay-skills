@@ -22,6 +22,42 @@ class VerifySkillsTests(unittest.TestCase):
     def test_repository_passes(self) -> None:
         self.assertEqual(verify_skills.validate(ROOT), [])
 
+    def test_description_budget_counts_characters(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory) / "checkout"
+            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__", "eval-results"))
+            path = checkout / "skills/ay-write/SKILL.md"
+            fields, _ = verify_skills.parse_frontmatter(path)
+            original = path.read_text(encoding="utf-8")
+            text = "Use when ".ljust(verify_skills.DESCRIPTION_BUDGET, "写")
+            path.write_text(original.replace(fields["description"], text), encoding="utf-8")
+            self.assertEqual(verify_skills.validate(checkout), [])
+            path.write_text(original.replace(fields["description"], text + "稿"), encoding="utf-8")
+            self.assertTrue(any("ay-write: description exceeds" in e for e in verify_skills.validate(checkout)))
+
+    def test_codex_checks_exact_catalog_entries_without_leaking_prompt_text(self) -> None:
+        rows = {}
+        for name in verify_skills.EXPECTED_SKILLS:
+            fields, _ = verify_skills.parse_frontmatter(ROOT / "skills" / name / "SKILL.md")
+            rows[name] = f"- {name}: {fields['description']} (file: r0/{name}/SKILL.md)"
+
+        def check(lines):
+            return verify_skills.check_codex_descriptions([
+                {"role": "user", "content": [{"text": "\n".join(rows.values())}]},
+                {"role": "developer", "content": [{"text": "\n".join(lines)}]},
+            ])
+
+        self.assertEqual(check(rows.values()), [])
+        changed = rows.copy()
+        changed["ay-product"] = rows["ay-product"].split(" (file: ")[0][:-1] + " (file: r0/ay-product/SKILL.md)"
+        changed["ay-expert-lens"] = "- ay-expert-lens: private-marker (file: r0/ay-expert-lens/SKILL.md)"
+        del changed["ay-icon"]
+        errors = check([*changed.values(), rows["ay-ui"]])
+        self.assertEqual(len(errors), 4)
+        for reason in ("truncated", "different", "found 2", "found 0"):
+            self.assertIn(reason, str(errors))
+        self.assertNotIn("private-marker", str(errors))
+
     def test_standalone_review_copy_cannot_drift(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

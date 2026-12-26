@@ -13,6 +13,8 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# Local editing budget. Actual display depends on the host and installed catalog.
+DESCRIPTION_BUDGET = 223
 EXPECTED_SKILLS = (
     "ay-product",
     "ay-expert-lens",
@@ -68,6 +70,37 @@ def word_count(text: str) -> int:
     return len(re.findall(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*", text))
 
 
+def check_codex_descriptions(messages: object, root: Path = ROOT) -> list[str]:
+    """Compare rendered catalog entries without storing or echoing prompt content."""
+    if not isinstance(messages, list):
+        return ["Codex: expected a JSON list from codex debug prompt-input"]
+    entries: dict[str, list[str]] = {}
+    for message in messages:
+        if not isinstance(message, dict) or message.get("role") != "developer":
+            continue
+        if not isinstance(message.get("content"), list):
+            continue
+        for part in message["content"]:
+            if not isinstance(part, dict) or not isinstance(part.get("text"), str):
+                continue
+            for line in part["text"].splitlines():
+                match = re.fullmatch(r"- (ay-[a-z0-9-]+): (.*) \(file: .+?/SKILL\.md\)", line)
+                if match:
+                    entries.setdefault(match[1], []).append(match[2])
+
+    errors = []
+    for name in EXPECTED_SKILLS:
+        fields, _ = parse_frontmatter(root / "skills" / name / "SKILL.md")
+        expected = fields["description"]
+        visible = entries.get(name, [])
+        if len(visible) != 1:
+            errors.append(f"{name}: expected one Codex catalog entry, found {len(visible)}")
+        elif visible[0] != expected:
+            reason = "truncated" if expected.startswith(visible[0]) else "different"
+            errors.append(f"{name}: {reason} Codex description ({len(visible[0])}/{len(expected)} characters)")
+    return errors
+
+
 def validate(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     version_path = root / "VERSION"
@@ -110,8 +143,8 @@ def validate(root: Path = ROOT) -> list[str]:
         description = fields.get("description", "")
         if "Use when" not in description:
             errors.append(f"{name}: description must include concrete 'Use when' triggers")
-        if len(description) > 1024:
-            errors.append(f"{name}: description exceeds 1024 characters")
+        if len(description) > DESCRIPTION_BUDGET:
+            errors.append(f"{name}: description exceeds project budget of {DESCRIPTION_BUDGET} characters")
         if description in descriptions:
             errors.append(f"{name}: duplicates description from {descriptions[description]}")
         descriptions[description] = name
@@ -609,17 +642,27 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sync-review-standards", action="store_true",
                         help="copy the canonical standards into their standalone reviewer packages")
-    if parser.parse_args().sync_review_standards:
+    parser.add_argument("--codex-input", action="store_true",
+                        help="check installed descriptions against codex debug prompt-input JSON on stdin")
+    args = parser.parse_args()
+    if args.sync_review_standards:
         for source, copy in review_standard_paths(ROOT):
             copy.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, copy)
     errors = validate()
+    if args.codex_input and not errors:
+        try:
+            errors.extend(check_codex_descriptions(json.load(sys.stdin)))
+        except json.JSONDecodeError:
+            errors.append("Codex: invalid or empty prompt-input JSON on stdin")
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
         print(f"FAILED: {len(errors)} validation error(s)")
         return 1
     print(f"OK: {len(EXPECTED_SKILLS)} skills and repository surfaces verified")
+    if args.codex_input:
+        print(f"OK: {len(EXPECTED_SKILLS)} installed descriptions visible in full in Codex")
     return 0
 
 

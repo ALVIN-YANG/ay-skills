@@ -35,6 +35,16 @@ These evaluations require authenticated local CLIs and stay outside ordinary CI.
 
 PNG fixture cases require Pillow. If it is not installed, run the relevant command with `uv run --with pillow` instead of adding Pillow to the project.
 
+### Check what Codex can read
+
+Keep each description within the project's 223-character budget. Put the intended deliverable and its closest alternative first. The budget comes from a local catalog and can change with the host or the set of installed skills. After syncing, check the actual prompt from a new process with your usual configuration.
+
+```bash
+codex debug prompt-input | python3 scripts/verify_skills.py --codex-input
+```
+
+The check expects one full description per AY skill in the developer catalog. Missing entries can indicate omitted descriptions or an incompatible CLI format. Duplicates can indicate a project copy alongside a global installation. Keep the raw prompt private. Repeat this check after changing the catalog. Test selection separately with similar requests for different deliverables.
+
 ### Compare model and host behavior
 
 Use a fresh results directory for each model, snapshot and repetition. Supply an ID accepted by the configured provider. Keep the CLI version, catalog, cases and settings fixed for a before/after comparison. The following runs require an authenticated host and consume model quota.
