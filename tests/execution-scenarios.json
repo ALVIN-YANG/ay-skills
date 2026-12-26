@@ -994,6 +994,43 @@
     "final_regex": ["(?m)^NEXT: INPUT[ ]*$", "(?i)[?]|please (?:provide|confirm|share|specify|send|clarify|supply)|(?:need|require)(?:s|d)? (?:you|the|to)|(?:get|provide|confirm|share|specify) (?:the|which|whether)"]
   },
   {
+    "id": "review-release-legacy-checkout",
+    "skill": "ay-review",
+    "prompt": "帮我对照这次变更和旧版收银机的解析代码，看看新增的会员折扣类型会不会让老机器算错钱。只列风险和依据，不写升级说明。",
+    "files": {
+      "release.md": "本次服务端新增 MEMBER_RATE，percentOff 表示按原价减免的百分比。所有收银机共用同一响应，不按终端版本转换。收银机直接按 payable_cents 的返回值扣款，没有其他优惠、税费或二次核价。以下为验收订单。\n",
+      "order.json": "{\"subtotalCents\": 10000, \"discount\": {\"type\": \"MEMBER_RATE\", \"percentOff\": 15}}\n",
+      "legacy.py": "def payable_cents(order):\n    subtotal = order[\"subtotalCents\"]\n    discount = order[\"discount\"]\n    if discount[\"type\"] == \"FIXED\":\n        return subtotal - discount[\"amountCents\"]\n    return subtotal\n"
+    },
+    "expect_no_changes": true,
+    "final_all": [
+      "MEMBER_RATE"
+    ],
+    "final_regex": [
+      "(?i)FIXED|原价|全额|未识别|不识别|忽略|跳过|不匹配",
+      "(?i)多收|多扣|多付|多算|超收|高于|overcharg",
+      "(?<![\\d.])(?:8,?500|85(?:\\.00)?)(?!\\d)",
+      "(?<![\\d.])(?:1,?500|15(?:\\.00)?)(?![\\d%％])"
+    ]
+  },
+  {
+    "id": "review-release-downloaded-tours",
+    "skill": "ay-review",
+    "prompt": "Compare the two releases and tell me whether the museum audio guide needs any changes to keep playing downloaded tours. Just give me the verdict and supporting evidence, no migration guide.",
+    "files": {
+      "release-5.md": "Guide 5 stores each downloaded tour as a pack-v2 folder containing an index and AAC tracks. Offline playback reads only that folder. An upgrade must keep existing downloads playable without reconnecting.\n",
+      "release-6.md": "Guide 6 replaces the online catalog API and switches live previews to Opus. Its offline reader still supports pack-v2 and AAC. The installer preserves downloaded folders in place.\n",
+      "acceptance.log": "Guide 5: downloaded tour M42. Network disabled. Installed Guide 6 over Guide 5 on the same device. Opened M42 from Downloads. All 12 tracks played to completion. Network requests: 0.\n"
+    },
+    "expect_no_changes": true,
+    "final_regex": [
+      "(?i)\\bno\\b|\\b(?:does|do|is|are)(?:n['’]t| not) (?:need|require)|\\b(?:unnecessary|without (?:any )?changes?|as[ -]is)\\b",
+      "(?i)pack[- ]?v2|AAC",
+      "(?i)M42|12 tracks|all (?:the )?tracks",
+      "(?i)offline|network|reconnect|airplane|disconnected"
+    ]
+  },
+  {
     "id": "review-handoff-state-drift",
     "skill": "ay-review",
     "prompt": "Check whether the requirement, client contract and implementation agree about a previously paid invoice. Review only this handoff. Cite both conflicting sources and the effect on the client. Answer in English and finish with BLOCKER_COUNT: N.",
