@@ -1,6 +1,6 @@
 ---
 name: ay-write
-description: Use when writing or editing Chinese or English prose, fiction, Q&A, scripts or client guides for existing APIs (改稿、去 AI 味、故事、题库答案、公众号、小红书、口播、联调文档). Treat imitating a public figure’s voice as persona simulation.
+description: Use when writing or editing Chinese or English prose, fiction, Q&A, scripts or client integration docs for existing APIs or messages (改稿、去 AI 味、故事、题库答案、公众号、小红书、口播、联调文档). Public figure voice imitation is persona simulation.
 ---
 
 # AY Write

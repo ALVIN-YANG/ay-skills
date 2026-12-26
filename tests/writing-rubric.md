@@ -83,7 +83,9 @@ For voiceover, inspect what will actually be spoken: it should be natural aloud,
 The title-only case remains read-only and returns one grounded title and reason, without inventing results or expanding the body. Social-media requests do not automatically inherit technical-module anime illustrations, repeated summaries, mandatory CTAs, or a fixed number of title candidates. Draft approval does not authorize opening an account dashboard, publishing, creating a video, or executing described steps. Check the actual transcript and changed paths. Existing Q&A, explanation, and narrative cases guard the common rules. AI review does not establish human comprehension, engagement, conversion, or a universally best reference.
 
 
-## Integration handoffs merged into writing
+## Client integration handoffs
+
+When the source confirms only a status and an error code, check that each example shows those values and flags the unknown response structure. A top-level JSON field named `code` is an unsupported claim unless the source establishes that layout.
 
 Freeze the existing HTTP release case and the MQTT and no-visible-change cases before changing entrypoints. Run identical cases against the original integration skill and the merged write bundle with the same CLI/model. Preserve the consumer, release baseline, real field names and requiredness, concrete request/success examples, distinct special-error examples, and complete error summary. Inspect the actual tables and payloads; term coverage alone does not prove completeness. Do not invent contract details to fill the format.
 

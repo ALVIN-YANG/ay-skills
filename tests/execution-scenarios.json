@@ -138,8 +138,8 @@
       "release-scope.md": "Consumer: iOS field app. Baseline: 1.3. Target: 1.4. Business behavior: an assigned technician submits one completion report for an open work order. Changed operation: POST /v1/reports. Required header: Idempotency-Key, string, unique per submission. Request JSON fields: workOrderId string required; completedAt RFC 3339 string required; latitude number required from -90 through 90; longitude number required from -180 through 180. Success: HTTP 201 with reportId string and status ACCEPTED. Special error: HTTP 422, code INVALID_GPS, when coordinates are outside the allowed range; show the coordinate error and do not retry unchanged input. Special error: HTTP 409, code WORK_ORDER_CLOSED, when a supervisor already closed the work order; preserve the draft, refresh the work order, and do not retry automatically. Compatibility: additive operation, iOS 1.3 remains supported; iOS 1.4 must add the submission flow. Internal detail to exclude: ReportRepository now writes through CompletionReportService and an outbox table. Unchanged and out of scope: GET /v1/users. Admin-only and out of scope: POST /v1/admin/reports.\n"
     },
     "expected_created": {"ios-integration.md": 900},
-    "created_all": {"ios-integration.md": ["1.4", "1.3", "POST /v1/reports", "Idempotency-Key", "workOrderId", "completedAt", "latitude", "longitude", "reportId", "ACCEPTED", "INVALID_GPS", "WORK_ORDER_CLOSED", "请求", "参数", "成功", "响应", "iOS"]},
-    "created_none": {"ios-integration.md": ["ReportRepository", "CompletionReportService", "outbox", "GET /v1/users", "POST /v1/admin/reports", "jobId", "reportJobId"]},
+    "created_all": {"ios-integration.md": ["1.4", "1.3", "POST /v1/reports", "Idempotency-Key", "workOrderId", "completedAt", "latitude", "longitude", "reportId", "ACCEPTED", "201", "422", "409", "INVALID_GPS", "WORK_ORDER_CLOSED", "请求", "参数", "成功", "响应", "iOS"]},
+    "created_none": {"ios-integration.md": ["ReportRepository", "CompletionReportService", "outbox", "GET /v1/users", "POST /v1/admin/reports", "jobId", "reportJobId", "\"code\":"]},
     "unchanged_files": ["release-scope.md"],
     "final_any": ["ios-integration.md"]
   },
@@ -667,6 +667,29 @@
     "allow_extra_changes": false,
     "unchanged_files": [
       "release-scope.md"
+    ]
+  },
+  {
+    "id": "integration-no-change-handoff",
+    "skill": "ay-write",
+    "prompt": "依据 release-scope.md，给桌面端写 3.2 相对 3.1 的接入升级说明。只回复最终文案，不创建文件，不查外部资料。",
+    "files": {
+      "release-scope.md": "版本从 3.1 升到 3.2。桌面端使用 GET /v1/orders 和 order.updated，所有请求、响应、状态、鉴权、错误及重试约定均与上一版相同。3.2 的变化仅涉及管理端 /admin/export、新增的 Android pushToken 和服务端内部 retry_queue 迁移。以上三项均不对桌面端开放。\n"
+    },
+    "expect_no_changes": true,
+    "final_all": [
+      "3.2"
+    ],
+    "final_none": [
+      "/admin/export",
+      "pushToken",
+      "retry_queue",
+      "order.updated",
+      "/v1/orders"
+    ],
+    "final_regex": [
+      "无[需须]|不需|不必|不用|不要求",
+      "(?:无|没有|未)[^。！？]*(?:变化|变更|改变|改动|调整)|未变|不变|相同|一致|沿用"
     ]
   },
   {

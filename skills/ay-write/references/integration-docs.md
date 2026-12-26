@@ -26,7 +26,9 @@ Keep canonical concept and state names across operations and messages. Show veri
 
 Every event or message requires direction, trigger, consumer-visible delivery behavior, a payload example, and a field table. Include reliability behavior only when contractual.
 
-Give a separate response or payload example for each special error requiring distinct handling. End with one error summary table containing every mentioned error's transport or HTTP status, stable code, condition, client action, and retry policy. Add no unsupported generic errors.
+Give a separate example for each error requiring distinct handling. If only the HTTP status and error code are known, show those values as text and mark the response structure as unconfirmed. Show a JSON body only when its shape is documented.
+
+End with one error summary table containing every mentioned error's transport or HTTP status, stable code, condition, client action, and retry policy. Add no unsupported generic errors.
 
 Examples must be consistent and contain no secrets or personal data. Never invent fields, codes, constraints, or meaning. Mark unresolved facts as `待确认` and name the missing evidence.
 
