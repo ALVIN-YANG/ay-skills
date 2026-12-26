@@ -1,6 +1,6 @@
 ---
 name: ay-expert-lens
-description: Apply documented methods of real experts to an open question. Use when asked to select or compare expert frameworks (谁最懂、专家视角、决策框架). Exclude role-play, style imitation, general quality requests and personalized medical, legal or financial advice.
+description: Apply real experts’ methods. Use when choosing or comparing documented decision frameworks (谁最懂、专家视角). Exclude role-play, imitation, quality adjectives and personal medical, legal or financial advice.
 ---
 
 # AY Expert Lens

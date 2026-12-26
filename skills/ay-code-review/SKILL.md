@@ -1,6 +1,6 @@
 ---
 name: ay-code-review
-description: Review source code, staged changes, diffs, PRs or modules. Use when checking correctness, merge readiness, maintainability or performance (代码审查、审 PR、性能评审). Prefer an available fixed-base reviewer for branch comparisons against both issue and repository standards.
+description: Review code, diffs, PRs or modules. Use when checking correctness, performance or merge readiness (代码审查、性能评审). Prefer a dedicated reviewer for branches checked against a base, issue and repo rules.
 ---
 
 # AY Code Review

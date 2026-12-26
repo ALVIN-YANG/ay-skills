@@ -1,6 +1,6 @@
 ---
 name: ay-audio
-description: Build or debug streaming voice playback on iOS or macOS. Use when Apple TTS audio is silent, crackles, stalls across turns or conflicts with ASR/VAD (语音播放、爆音、断流、回声). Covers Swift audio pipelines from provider bytes to hardware output.
+description: Build or debug streaming voice playback on iOS or macOS. Use when Swift TTS is silent, crackles, stalls after interruption or conflicts with ASR/VAD (语音播放、爆音、断流、回声).
 ---
 
 # AY Audio

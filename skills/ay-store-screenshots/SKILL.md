@@ -1,6 +1,6 @@
 ---
 name: ay-store-screenshots
-description: Create or verify reproducible Apple App Store screenshot sets. Use when framing shipped UI, localizing copy, checking screenshot accuracy or exporting exact store sizes (商店宣传图、应用商店截图). Exclude app submission, icon production and UI design.
+description: Create or verify Apple App Store screenshots. Use when framing shipped UI, localizing captions or checking accuracy and export sizes (商店宣传图、应用商店截图). Exclude submission, icons and UI design.
 ---
 
 # AY Store Screenshots

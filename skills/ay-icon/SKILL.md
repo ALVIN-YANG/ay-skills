@@ -1,6 +1,6 @@
 ---
 name: ay-icon
-description: Design a store or launcher icon. Use when choosing a metaphor, adapting a mark across platforms or creating Android adaptive assets (换图标、应用图标、启动图标). Prefer a dedicated Apple asset tool for exact AppIcon or .icns production. Exclude in-app glyphs.
+description: Design app icons. Use when choosing a metaphor, adapting a launcher mark or creating Android adaptive icons (图标设计、启动图标). Prefer Apple specialists for exact AppIcon or .icns exports. Exclude UI glyphs.
 ---
 
 # AY Icon

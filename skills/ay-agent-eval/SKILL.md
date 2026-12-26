@@ -1,6 +1,6 @@
 ---
 name: ay-agent-eval
-description: Evaluate conversational or tool-using agents. Use when designing, auditing or running behavior benchmarks, comparing agent versions or fixing regressions from traces (Agent 评测、多轮对话、badcase 回归). Exclude model spec lookups and ordinary unit tests.
+description: Evaluate AI agents. Use when testing multi-turn or tool-use behavior, auditing scores, comparing versions or fixing trace-based regressions (Agent 评测、badcase 回归). Exclude model specs and unit tests.
 ---
 
 # AY Agent Eval

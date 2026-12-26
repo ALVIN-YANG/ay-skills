@@ -1,6 +1,6 @@
 ---
 name: ay-write
-description: Write or edit Chinese and English prose, including fiction and line editing of supplied text. Use when drafting articles, stories, Q&A, guides, social scripts or client release guides for existing APIs and messages (改稿、去 AI 味、写故事、题库答案、公众号、小红书、口播、联调文档、接口升级说明). Exclude shortening the last chat reply, designing contracts, sourcing questions and layout alone.
+description: Use when writing or editing Chinese or English prose, fiction, Q&A, scripts or client guides for existing APIs (改稿、去 AI 味、故事、题库答案、公众号、小红书、口播、联调文档). Treat imitating a public figure’s voice as persona simulation.
 ---
 
 # AY Write

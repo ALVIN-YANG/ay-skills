@@ -1,6 +1,6 @@
 ---
 name: ay-improve
-description: Refactor, simplify or optimize existing code and agent project context. Use when improving performance, maintainability or developer workflows without a failure symptom (重构、性能优化、清理重复规则). Prefer module design when the interface itself is undecided.
+description: Refactor working code or simplify agent instructions. Use when improving performance, maintainability or workflows (重构、性能优化、清理重复规则). Leave faults to debugging and undecided module boundaries to design.
 ---
 
 # AY Improve

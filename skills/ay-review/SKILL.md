@@ -1,6 +1,6 @@
 ---
 name: ay-review
-description: Check consistency across delivery stages or scope an unclear review. Use when comparing requirements, designs, contracts, implementation and release evidence (跨环节核对、端到端验收、评审范围). Direct code, schema and architecture reviews belong to their specialists.
+description: Check consistency across stages. Use when matching requirements, designs, contracts, code and release evidence or scoping an unclear review (跨环节核对、验收). Prefer specialists for single artifacts.
 ---
 
 # AY Review

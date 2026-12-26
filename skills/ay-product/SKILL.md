@@ -1,6 +1,6 @@
 ---
 name: ay-product
-description: Research a product idea or define its requirements. Use when deciding user needs, market fit, strategy, priorities, MVP scope or acceptance criteria (竞品调研、产品定义、写 PRD). For screen design or implementation use the corresponding specialty.
+description: Research and define products. Use when deciding user needs, market fit, strategy, MVP scope, priorities or acceptance criteria (竞品调研、产品定义、写 PRD). Leave screen design and coding to specialists.
 ---
 
 # AY Product

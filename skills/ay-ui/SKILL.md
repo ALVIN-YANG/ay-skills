@@ -1,6 +1,6 @@
 ---
 name: ay-ui
-description: Design product interfaces. Use when defining app screens, visual direction, interactions, design systems or a UI handoff (界面设计、页面原型、交互状态、设计稿). Exclude marketing sites, single bitmap requests, compliance audits and frontend coding tasks.
+description: Design app interfaces. Use when defining screens, interactions, visual systems or design handoffs (界面设计、原型、交互状态、设计稿). Exclude marketing sites, one-off images, audits and frontend coding.
 ---
 
 # AY UI
