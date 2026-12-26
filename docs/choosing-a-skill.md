@@ -29,10 +29,10 @@ This is guidance, not a required pipeline. Move architecture earlier when feasib
 | Produce and install Apple AppIcon or `.icns` assets | A dedicated Apple icon asset skill when available; `ay-icon` leads an open metaphor and direction |
 | Diagnose a failure without a requested repair | A dedicated diagnosis workflow; use `ay-fix` when the repair should also be completed |
 | Choose or deepen a module interface or seam | A dedicated codebase-design skill; use `ay-improve` after the boundary is settled |
-| Review a schema, index, constraint or migration | `ay-database-review` with evidence for the actual engine and version |
-| Review implementation, code quality or performance | `ay-code-review`. A dedicated diff reviewer can handle fixed-base specification and repository-standards comparisons |
-| Assess architectural tradeoffs and risk | `ay-architecture-review` for the workload and failure scenarios |
-| Find the relevant review checks or compare intent, contracts, implementation or delivery claims across stages | `ay-review` |
+| Will older clients still charge the right amount after this release? Check handoffs or scope a review | `ay-review` can use old code as evidence of the consumer outcome |
+| Which line in the discount parser miscalculates the total? Check implementation, regressions or performance | `ay-code-review`. A dedicated branch reviewer can compare a fixed base against an issue and repository standards |
+| Can the proposed offline checkout design meet its recovery target? Evaluate an existing architecture | `ay-architecture-review` checks boundaries, dependencies and recovery |
+| Is the migration safe while old and new registers write concurrently? Audit constraints, indexes or query plans | `ay-database-review` checks evidence for the actual engine and version |
 | Write or rewrite authored Chinese or English prose | `ay-write`, including prose-only articles; respect an explicitly selected alternative |
 | Shorten the assistant's immediately preceding answer | A dedicated clear-response skill, not the authored-writing workflow |
 

@@ -110,6 +110,13 @@ python3 scripts/run_behavior_evals.py --catalog target --ids write-interview-qa 
 python3 scripts/run_routing_evals.py --host codex --ids write-interview-bank write-faq-rewrite no-skill-rag-fact specialist-tech-doc-style specialist-interview-collection write-chinese-explainer write-fiction
 ```
 
+For review selection changes, keep the same competing skills for both versions. Contrast a compatibility verdict with a focused parser, system design or storage review. Repeat the two release comparisons and inspect the actual responses and file changes separately from selection. The old register charges 1,500 cents too much. The supplied upgrade test establishes offline playback for the downloaded tour it exercised.
+
+```bash
+python3 scripts/run_routing_evals.py --host codex --discovery codex-full --catalog fixture --ids review-legacy-consumer-cn review-release-compatibility review-parser-only-cn review-offline-topology review-rolling-schema-cn review-rollout-acceptance-cn review-sql-plan review-recovery-design-cn review-code-perf integration-no-change-note
+python3 scripts/run_behavior_evals.py --catalog fixture --ids review-release-legacy-checkout review-release-downloaded-tours review-code-query-budget architecture-review-recovery-conflict review-database-pg-small-scan
+```
+
 For integration-writing changes, keep the original consumer, release, source, examples and error-handling constraints. Compare the same HTTP, MQTT and no-visible-change cases before and after moving the rules; inspect actual outputs with the writing rubric. Contract design must still select `ay-api`.
 
 ```bash

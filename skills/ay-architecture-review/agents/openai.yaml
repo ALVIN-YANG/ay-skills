@@ -1,4 +1,4 @@
 interface:
   display_name: "AY Architecture Review"
-  short_description: "Check architecture decisions against real workload constraints"
+  short_description: "Assess system boundaries, failure recovery and tradeoffs"
   default_prompt: "Use $ay-architecture-review to assess this architecture against its workload, failure guarantees, and tradeoffs."

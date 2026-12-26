@@ -1,4 +1,4 @@
 interface:
   display_name: "AY Code Review"
-  short_description: "Review code changes against requirements and evidence"
+  short_description: "Check functions, modules and diffs for defects or regressions"
   default_prompt: "Use $ay-code-review to review this code against its requirements and report the impact of each finding."

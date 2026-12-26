@@ -1,4 +1,4 @@
 interface:
   display_name: "AY Review"
-  short_description: "Find the right review and check delivery handoffs"
-  default_prompt: "Use $ay-review to identify the review scope and check the relevant evidence."
+  short_description: "Check release compatibility, handoffs and delivery evidence"
+  default_prompt: "Use $ay-review to scope the review and trace the requested outcome across versions or handoffs. Report the consumer impact and supporting evidence."

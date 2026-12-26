@@ -1,6 +1,6 @@
 ---
 name: ay-architecture-review
-description: Assess an existing architecture. Use when reviewing system boundaries, failure recovery, workload fit or operational tradeoffs (架构评审、审技术方案、选型复核).
+description: Use when assessing an existing system design or proposal for service boundaries, topology, failure recovery, capacity or cost tradeoffs (架构评审、审技术方案、选型复核). Leave new designs to architecture planning.
 ---
 
 # AY Architecture Review
@@ -17,7 +17,7 @@ description: Assess an existing architecture. Use when reviewing system boundari
 
 ## Establish the review context
 
-Identify the decision and business outcome. Read the design, requirements, prior decisions, project rules and relevant workload, deployment and runtime evidence. Apply the [architecture standard](references/architecture-standard.md).
+Identify the system decision and the outcome it must support. Use code, schemas and release evidence to test the design's assumptions about dependencies, ownership and recovery. Read the design, requirements, prior decisions, project rules and relevant workload and runtime evidence. Apply the [architecture standard](references/architecture-standard.md).
 
 Ask together for missing priorities, failure guarantees or workload facts that could change the verdict. Explain what each answer determines. Defer the affected judgment while reporting any independent conflicts. For a document-only handoff check, locate missing decisions and name the choice left to implementers. Leave that choice open.
 

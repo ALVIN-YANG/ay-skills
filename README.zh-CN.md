@@ -74,7 +74,7 @@ npx skills@latest add ALVIN-YANG/ay-skills
 | [`ay-database-review`](skills/ay-database-review/SKILL.md) | 按引擎独立审查表、查询路径、并发与迁移 |
 | [`ay-code-review`](skills/ay-code-review/SKILL.md) | 按语言和框架核对实现、回归、可维护性与性能 |
 | [`ay-architecture-review`](skills/ay-architecture-review/SKILL.md) | 按业务场景检验架构选择和故障后果 |
-| [`ay-review`](skills/ay-review/SKILL.md) | 从评审范围入手，按需深入专项，也可核对跨环节交付 |
+| [`ay-review`](skills/ay-review/SKILL.md) | 判断跨版本兼容性、核对交付证据，或在范围不明时确定评审重点 |
 
 ### 专项工作
 

@@ -1,6 +1,6 @@
 ---
 name: ay-database-review
-description: Audit an existing schema, index, query path or migration. Use when assessing integrity, concurrency, performance or rollout risk (表结构评审、审查建表 SQL、索引评审). Exclude design creation and migration execution.
+description: Use when auditing a proposed or existing schema, constraint, index, SQL plan or migration for integrity, concurrency, speed or rollout safety (表结构评审、审查建表 SQL、索引评审). Exclude new designs and migration execution.
 ---
 
 # AY Database Review
@@ -16,6 +16,8 @@ description: Audit an existing schema, index, query path or migration. Use when 
 <!-- ay-contract:end -->
 
 ## Establish the review inputs
+
+Identify the storage guarantee, query plan or migration step under review. Distinguish work per query from the number of calls made by application code. For rolling upgrades, trace which rows each live reader and writer can handle.
 
 Inspect the schema or diff, requirements, existing data, migrations, writers and representative queries. Apply the [database standard](references/database-standard.md). Read only the applicable guide for [PostgreSQL](references/postgresql.md), [MySQL or MariaDB](references/mysql.md), or [SQLite](references/sqlite.md). For any engine, check version-sensitive claims against primary documentation for the target release.
 

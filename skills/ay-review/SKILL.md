@@ -1,6 +1,6 @@
 ---
 name: ay-review
-description: Check consistency across stages. Use when matching requirements, designs, contracts, code and release evidence or scoping an unclear review (跨环节核对、验收). Prefer specialists for single artifacts.
+description: Use when comparing releases for compatibility or client impact (新变更与旧客户端代码对照、跨版本影响), checking requirements against designs, contracts, code and delivery evidence (跨环节核对、验收), or scoping an unclear review.
 ---
 
 # AY Review
@@ -17,12 +17,12 @@ description: Check consistency across stages. Use when matching requirements, de
 
 ## Review index
 
-Identify the requested judgment before loading more instructions. For guidance alone, name the relevant checks.
+Choose by the decision the user needs. A client parser can be evidence for a release verdict or the implementation under review. For guidance alone, name the relevant checks.
 
-- Code behavior, maintainability or performance → `ay-code-review`
-- Schema, constraints, indexes or migrations → `ay-database-review`
-- System boundaries, failure modes or architectural tradeoffs → `ay-architecture-review`
-- Consistency across handoffs or delivery evidence → continue below
+- Defects, maintainability or performance of a specific implementation → `ay-code-review`
+- Integrity, query plans or migration safety in the data store → `ay-database-review`
+- System boundaries, failure recovery or architectural tradeoffs → `ay-architecture-review`
+- Release compatibility, consumer impact, handoffs or acceptance evidence → continue below
 
 Apply a matching specialist when available for a focused review. For a cross-stage review, consult a specialist only when it could change a specific finding. If unavailable, use project evidence and primary sources, noting any resulting limit.
 
@@ -31,6 +31,8 @@ Apply a matching specialist when available for a focused review. For a cross-sta
 Identify the user outcome, scope and handoffs. Read the supplied material and permitted sources. A single document can contain both sides of a handoff. Ask together for missing requirements, artifacts or release targets that would change the conclusion. Explain which decisions must wait and report independent findings.
 
 ## Trace the outcomes
+
+For a compatibility verdict, identify the baseline, new behavior and affected consumer. Trace a changed value or persisted artifact through the existing reader to the observable result. Check fallbacks and version gates. State whether the consumer needs to change, with evidence for that path. Leave upgrade instructions to a writing request.
 
 Follow each distinct acceptance condition to the consumer that must observe it. Prioritize changed paths. Check identity, state transitions, failures, retries and ownership where boundaries meet. Account for approved exceptions and explicitly deferred features.
 

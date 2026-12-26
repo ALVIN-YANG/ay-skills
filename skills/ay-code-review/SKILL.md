@@ -1,6 +1,6 @@
 ---
 name: ay-code-review
-description: Review code, diffs, PRs or modules. Use when checking correctness, performance or merge readiness (代码审查、性能评审). Prefer a dedicated reviewer for branches checked against a base, issue and repo rules.
+description: Review a function, module, diff or PR. Use when judging implementation bugs, maintainability, performance or merge readiness (代码审查、性能评审). Prefer a branch reviewer for a fixed base, issue and repo rules.
 ---
 
 # AY Code Review
@@ -17,7 +17,7 @@ description: Review code, diffs, PRs or modules. Use when checking correctness, 
 
 ## Establish scope
 
-Identify the target, comparison point and guarantees callers rely on. Read the relevant project instructions, requirements, [code standard](references/code-standard.md) and actual artifacts. For a diff, separate introduced regressions from existing issues. For a module, inspect its callers directly.
+Identify the implementation under review and the guarantees its callers rely on. Use contracts and other versions to establish expected behavior. A mismatch between versions alone cannot establish which implementation is defective. Read the relevant project instructions, requirements, [code standard](references/code-standard.md) and actual artifacts. For a diff, separate introduced regressions from existing issues. For a module, inspect its callers directly.
 
 If a material fact remains unknown, explain which judgment depends on it and ask for all such inputs together. Defer the affected verdict while reporting any independent findings established by explicit requirements or technical guarantees.
 
