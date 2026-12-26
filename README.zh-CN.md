@@ -23,6 +23,14 @@ npx skills@latest add ALVIN-YANG/ay-skills
 给这个应用增加 CSV 导出，并验证真实结果。
 ```
 
+## 轻量版和离线版
+
+默认安装和 `ay-skills-vX.Y.Z.tar.gz` 都包含全部技能。纯文字、示意图和使用自带参考图的任务无需下载角色原图。需要画固定角色时，`ay-write` 先查本地，只从 GitHub 的固定提交下载缺少的角色原图，核对大小和 SHA-256 后缓存到 `${XDG_CACHE_HOME:-~/.cache}/ay-skills`。可用 `AY_SKILLS_CACHE_DIR` 指定缓存位置。
+
+需要预装全部八张原图时，从 [Releases](https://github.com/ALVIN-YANG/ay-skills/releases/latest) 下载 `ay-skills-vX.Y.Z-offline.tar.gz`，解压到新目录，再将 `skills/` 下所需的完整技能目录复制到宿主的技能目录，保留 `ay-write/assets/`。离线版提供本地参考图，生成新图仍需可用的绘图工具。
+
+也可以在安装后的 `ay-write` 目录运行 `python3 scripts/character_assets.py kimi`，单独预取一张原图。脚本只需 Python 3.9 及以上版本的标准库，加上 `--offline` 就只读取校验通过的本地文件。
+
 ## 让模型选对技能
 
 19 个技能共用 [Agent Skills 格式](https://agentskills.io/specification)，按任务区分职责。模型和工具由宿主选择，技能文件里没有写死型号。选择时只需要名称和描述，执行时再读正文与相关参考资料。

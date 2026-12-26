@@ -10,9 +10,13 @@ python3 -m unittest discover -s tests -v
 python3 scripts/verify_portable_install.py
 python3 scripts/package_release.py --output /tmp/ay-skills.tar.gz
 python3 scripts/package_release.py --verify /tmp/ay-skills.tar.gz
+python3 scripts/package_release.py --offline --output /tmp/ay-skills-offline.tar.gz
+python3 scripts/package_release.py --offline --verify /tmp/ay-skills-offline.tar.gz
 ```
 
-CI covers repository structure, unit tests, standalone installation, and the release archive. These checks do not prove live model routing or behavior.
+CI covers repository structure, unit tests, standalone installation and both archives. These checks do not prove live model routing or behavior.
+
+For the packager, `--offline` selects the edition containing all eight portraits. Building it may fetch missing originals from the commit pinned in `skills/ay-write/scripts/character_assets.py`. Preserve that revision and keep the source tree lightweight. Set `AY_SKILLS_CACHE_DIR` to reuse a verified cache. Neither archive verification nor a default build downloads portraits. For the portrait script itself, `--offline` disables downloads.
 
 ## Shared design and review standards
 
@@ -109,8 +113,8 @@ python3 scripts/run_routing_evals.py --host codex --ids write-interview-bank wri
 For integration-writing changes, keep the original consumer, release, source, examples and error-handling constraints. Compare the same HTTP, MQTT and no-visible-change cases before and after moving the rules; inspect actual outputs with the writing rubric. Contract design must still select `ay-api`.
 
 ```bash
-python3 scripts/run_behavior_evals.py --catalog target --ids integration-ios-release-handoff integration-device-release-handoff api-approved-handoff write-interview-holdout write-social-video
-python3 scripts/run_routing_evals.py --host codex --ids integration-ios-release integration-android-handoff integration-device-message integration-no-visible-change integration-client-upgrade integration-existing-openapi api-rest-contract api-openapi api-chinese-design specialist-api-reference
+python3 scripts/run_behavior_evals.py --catalog target --ids integration-ios-release-handoff integration-device-release-handoff integration-no-change-handoff api-approved-handoff write-interview-holdout write-social-video
+python3 scripts/run_routing_evals.py --host codex --ids integration-ios-release integration-android-handoff integration-device-message integration-no-visible-change integration-no-change-note write-retry-upgrade-cn integration-client-upgrade integration-existing-openapi api-rest-contract api-openapi api-chinese-design specialist-api-reference
 ```
 
 For Chinese social writing, freeze the WeChat, Xiaohongshu, and voiceover cases before editing and compare the same original/revised bundles. Inspect the actual copy, requested length, source fidelity, and spoken timing estimate using the writing rubric. The different-topic storyboard checks transfer. Keep HTML formatting and video production separate from prose drafting.

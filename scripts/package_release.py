@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 from pathlib import Path
@@ -22,6 +23,19 @@ TOP_LEVEL = (
 )
 TREES = (".claude-plugin", ".codex-plugin", "assets", "docs", "skills")
 IGNORED_PARTS = {".DS_Store", "__pycache__"}
+CHARACTER_DIR = Path("skills/ay-write/assets/characters")
+
+
+def load_character_assets():
+    path = ROOT / "skills/ay-write/scripts/character_assets.py"
+    spec = importlib.util.spec_from_file_location("character_assets", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+characters = load_character_assets()
 
 
 def release_files(root: Path = ROOT) -> list[Path]:
@@ -29,17 +43,23 @@ def release_files(root: Path = ROOT) -> list[Path]:
     for tree in TREES:
         files.extend(path for path in (root / tree).rglob("*") if path.is_file())
     return sorted(
-        (path for path in files if not any(part in IGNORED_PARTS for part in path.parts)),
+        (path for path in files
+         if not path.is_relative_to(root / CHARACTER_DIR)
+         and not any(part in IGNORED_PARTS for part in path.parts)),
         key=lambda path: path.relative_to(root).as_posix(),
     )
 
 
-def manifest(root: Path = ROOT) -> dict[str, object]:
+def manifest(root: Path = ROOT, *, offline: bool = False) -> dict[str, object]:
     version = (root / "VERSION").read_text(encoding="utf-8").strip()
     files = {
         path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in release_files(root)
     }
+    if offline:
+        # Verification needs only the pinned digests, even in a fresh checkout.
+        for name, (_, digest) in characters.ASSETS.items():
+            files[(CHARACTER_DIR / name).as_posix()] = digest
     skills = sorted(path.parent.name for path in (root / "skills").glob("*/SKILL.md"))
     return {"version": version, "skills": skills, "files": files}
 
@@ -58,16 +78,27 @@ def build_archive(
     output: Path,
     root: Path = ROOT,
     content_overrides: dict[str, bytes] | None = None,
+    *,
+    offline: bool = False,
 ) -> Path:
-    release_manifest = manifest(root)
+    release_manifest = manifest(root, offline=offline)
+    # Resolve every required portrait before opening the output for writing.
+    contents = {}
+    if offline:
+        for name, (size, digest) in characters.ASSETS.items():
+            data = characters.get_asset(name).read_bytes()
+            if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError(f"invalid offline asset: {name}")
+            contents[(CHARACTER_DIR / name).as_posix()] = data
+    contents.update(content_overrides or {})
     prefix = f"ay-skills-{release_manifest['version']}"
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("wb") as raw:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
             with tarfile.open(fileobj=compressed, mode="w") as archive:
-                for path in release_files(root):
-                    relative = path.relative_to(root).as_posix()
-                    data = (content_overrides or {}).get(relative, path.read_bytes())
+                for relative in sorted(release_manifest["files"]):
+                    path = root / relative
+                    data = contents[relative] if relative in contents else path.read_bytes()
                     mode = 0o755 if path.suffix == ".py" and data.startswith(b"#!") else 0o644
                     archive.addfile(tar_info(f"{prefix}/{relative}", data, mode), io.BytesIO(data))
                 data = (json.dumps(release_manifest, indent=2, sort_keys=True) + "\n").encode()
@@ -77,20 +108,23 @@ def build_archive(
     return output
 
 
-def verify_archive(archive_path: Path, root: Path = ROOT) -> list[str]:
+def verify_archive(archive_path: Path, root: Path = ROOT, *, offline: bool = False) -> list[str]:
     errors: list[str] = []
-    expected = manifest(root)
+    expected = manifest(root, offline=offline)
     prefix = f"ay-skills-{expected['version']}"
     try:
         with tarfile.open(archive_path, "r:gz") as archive:
-            members = {member.name: member for member in archive.getmembers() if member.isfile()}
+            entries = archive.getmembers()
+            members = {member.name: member for member in entries if member.isfile()}
+            if len(entries) != len(members):
+                return ["archive contains duplicate or non-file entries"]
             manifest_name = f"{prefix}/release-manifest.json"
             member = members.get(manifest_name)
             if member is None:
                 return ["release-manifest.json is missing"]
             extracted = archive.extractfile(member)
             actual = json.load(extracted) if extracted else None
-    except (OSError, tarfile.TarError, json.JSONDecodeError) as error:
+    except (EOFError, OSError, tarfile.TarError, json.JSONDecodeError) as error:
         return [f"archive could not be read: {error}"]
 
     if actual != expected:
@@ -122,13 +156,17 @@ def verify_archive(archive_path: Path, root: Path = ROOT) -> list[str]:
                 actual_hash = hashlib.sha256(extracted.read()).hexdigest()
                 if actual_hash != expected_hash:
                     errors.append(f"archive member hash mismatch: {relative}")
-    except (KeyError, OSError, tarfile.TarError) as error:
+    except (EOFError, KeyError, OSError, tarfile.TarError) as error:
         errors.append(f"archive content verification failed: {error}")
     return errors
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--offline", action="store_true",
+        help="build or verify the complete edition with all portraits (build may download them)",
+    )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--output", type=Path)
     group.add_argument("--verify", type=Path)
@@ -138,10 +176,14 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     if args.output:
-        path = build_archive(args.output.resolve())
+        try:
+            path = build_archive(args.output.resolve(), offline=args.offline)
+        except (OSError, ValueError) as error:
+            print(f"ERROR: {error}")
+            return 1
         print(f"OK: built {path}")
         return 0
-    errors = verify_archive(args.verify.resolve())
+    errors = verify_archive(args.verify.resolve(), offline=args.offline)
     if errors:
         for error in errors:
             print(f"ERROR: {error}")

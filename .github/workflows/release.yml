@@ -21,16 +21,19 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Verify standalone skill copies
         run: python3 scripts/verify_portable_install.py
-      - name: Build and verify release archive
+      - name: Build and verify lightweight and offline archives
         run: |
           python3 scripts/package_release.py --output "dist/ay-skills-${GITHUB_REF_NAME}.tar.gz"
           python3 scripts/package_release.py --verify "dist/ay-skills-${GITHUB_REF_NAME}.tar.gz"
+          python3 scripts/package_release.py --offline --output "dist/ay-skills-${GITHUB_REF_NAME}-offline.tar.gz"
+          python3 scripts/package_release.py --offline --verify "dist/ay-skills-${GITHUB_REF_NAME}-offline.tar.gz"
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           gh release create "${GITHUB_REF_NAME}"
           "dist/ay-skills-${GITHUB_REF_NAME}.tar.gz"
+          "dist/ay-skills-${GITHUB_REF_NAME}-offline.tar.gz"
           --verify-tag --generate-notes --title "AY Skills ${GITHUB_REF_NAME}"
 
   remote-archive:
@@ -41,9 +44,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Download published archive
+      - name: Download both published archives
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download "${GITHUB_REF_NAME}" --pattern "ay-skills-${GITHUB_REF_NAME}.tar.gz"
+        run: >-
+          gh release download "${GITHUB_REF_NAME}"
+          --pattern "ay-skills-${GITHUB_REF_NAME}.tar.gz"
+          --pattern "ay-skills-${GITHUB_REF_NAME}-offline.tar.gz"
       - name: Verify downloaded release contents
-        run: python3 scripts/package_release.py --verify "ay-skills-${GITHUB_REF_NAME}.tar.gz"
+        run: |
+          python3 scripts/package_release.py --verify "ay-skills-${GITHUB_REF_NAME}.tar.gz"
+          python3 scripts/package_release.py --offline --verify "ay-skills-${GITHUB_REF_NAME}-offline.tar.gz"

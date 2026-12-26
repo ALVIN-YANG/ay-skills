@@ -23,6 +23,14 @@ Describe the outcome you need. To select a skill explicitly, use `$ay-implement`
 Add CSV export to this app and verify the result.
 ```
 
+## Lightweight and offline installs
+
+The default install and `ay-skills-vX.Y.Z.tar.gz` include every skill. Text, diagrams and user-supplied references need no portrait downloads. For recurring characters, `ay-write` checks local files first and fetches only the missing portraits from a pinned GitHub revision. It verifies size and SHA-256 before caching them under `${XDG_CACHE_HOME:-~/.cache}/ay-skills`. Set `AY_SKILLS_CACHE_DIR` to override this location.
+
+For all eight portraits, download `ay-skills-vX.Y.Z-offline.tar.gz` from [Releases](https://github.com/ALVIN-YANG/ay-skills/releases/latest). Extract into a fresh directory and copy the complete skill folders you want from `skills/` into your host's skills directory, keeping `ay-write/assets/` intact. Offline coverage applies to the reference files. Generating new images still requires an image tool.
+
+To fetch one portrait manually, run `python3 scripts/character_assets.py kimi` inside the installed `ay-write` folder (Python 3.9+, standard library). Add `--offline` to accept only verified local files.
+
 ## Skill selection across hosts
 
 The same 19 [Agent Skills](https://agentskills.io/specification) work from the requested deliverable. The host selects the model and available tools. Names and descriptions guide selection. Load the body and relevant references for the selected task.
