@@ -14,7 +14,7 @@ Use this reference after the main workflow identifies an Apple TTS playback or a
 
 ## Known-good PCM path
 
-Prefer raw signed 16-bit little-endian PCM when the provider offers it. For a live-tested MiniMax WebSocket path, the request used `format: "pcm"`, `sample_rate: 32000`, and `channel: 1`; provider contracts can change, so verify a current live response before copying these values.
+Use the negotiated stream format. A previously tested MiniMax WebSocket path used signed 16-bit little-endian PCM with `format: "pcm"`, `sample_rate: 32000` and `channel: 1`. Check the actual stream before reusing this example.
 
 For 32 kHz mono PCM, use this contract:
 
@@ -32,16 +32,16 @@ AudioStreamBasicDescription(
 )
 ```
 
-Validate every chunk after transport decoding:
+Validate the decoded stream.
 
-- Total bytes and every committed buffer must be divisible by `bytesPerFrame`.
+- Transport boundaries can split a sample or frame. Carry incomplete bytes into the next fragment. Commit only whole frames and flag any trailing bytes at the end of the stream.
 - Expected duration is `bytes / (sampleRate × channels × bytesPerSample)`.
 - Raw PCM has no WAV header. Do not prepend a header per chunk.
 - Hex responses contain ASCII transport data; convert hex pairs to bytes once before playback.
 
 ## AudioQueue lifecycle
 
-Allocate several reusable buffers once per utterance. Accumulate network fragments into a FIFO, fill whole buffers, and enqueue them. Begin playback only after roughly 0.4–0.8 seconds is queued, or when a shorter stream ends. The output callback returns a buffer for reuse; it must not allocate a new buffer for every fragment.
+Allocate several reusable buffers once per utterance. Accumulate network fragments into a FIFO, fill whole buffers, and enqueue them. Choose startup buffering from observed arrival jitter, underruns and the latency budget. Flush a short final buffer of complete frames even when the stream ends below the startup threshold. Reuse buffers returned by the output callback. Keep per-fragment allocations out of the callback.
 
 Track `inputFinished`, `buffersInFlight`, available buffers, pending bytes, started state, turn ID, and one completion continuation. Finish only when input is closed, pending bytes are empty, and all queued buffers have returned. Stop, dispose, and resume continuations exactly once.
 
@@ -63,13 +63,10 @@ An inactive microphone handler does not mean its `AVAudioEngine` stopped owning 
 
 Full-duplex barge-in is a separate product and architecture choice. It needs echo cancellation, route handling, interruption policy, and explicit mixing; do not accidentally create it by leaving capture and playback graphs running together.
 
-## Required verification
+## Match verification to the claim
 
-1. Save one fixed provider artifact without secrets and validate format, byte alignment, duration, and decoder errors.
-2. Compare provider and mixer artifacts numerically or by independent playback.
-3. Test the installed Release app on the user's actual speaker or headset.
-4. Run two consecutive TTS turns, replay, stop during speech, and resume ASR capture.
-5. Confirm logs have one open/start/finish sequence per successful turn and no underrun or stale completion.
-6. Obtain human confirmation for crackle, clipping, timing, and voice quality.
+- For source or decoder checks, validate format, byte alignment, duration and errors on a non-sensitive fixture. Compare the provider and mixer artifacts from the same turn numerically or by independent playback.
+- For turn ownership, exercise consecutive turns, replay, stop during speech and ASR resume. Check that each successful turn opens, starts and finishes once, with no underrun or stale completion.
+- For a real-device claim, test the installed target build on the affected speaker or headset when authorized. Human listening establishes whether crackle, clipping, timing or voice quality improved.
 
 Remove temporary audio captures and diagnostic taps after diagnosis. Preserve them in a recoverable private location only when further comparison is required.

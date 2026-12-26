@@ -5,8 +5,6 @@ description: Design a store or launcher icon. Use when choosing a metaphor, adap
 
 # AY Icon
 
-Turn a product into a store-readable icon. Lock the mark once, then generate, inspect, and install.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -17,28 +15,20 @@ Turn a product into a store-readable icon. Lock the mark once, then generate, in
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Decide the mark
+## Choose the mark
 
-Read the product, current icon, platform, and destination catalog. Infer the job the mark must communicate at 16–32px.
+Inspect the product, approved identity, current icon, target platforms and requested destination. Identify what must remain recognizable at 16–32 px. Choose a distinctive silhouette grounded in the product. Preserve supplied marks, lettering and style when requested and authorized. Avoid incidental text, unrelated branding, watermarks and extra decoration.
 
-Do not default to a mouse, cursor, letter, or the most literal object. Choose one archetype: object, abstract form, hybrid, or character. Use a character only when the product is clearly character-led.
+For a proposal, explain one recommended metaphor, palette and treatment, and stop before generation. Compare alternatives only when they expose a meaningful tradeoff. If the direction is settled or delegated, proceed with the requested work.
 
-A request that names metaphor, style, and destination is approval. If those are open, present one recommended direction, two rejected alternatives, and wait.
+## Produce the requested assets
 
-## Generate
+Honor a specified renderer or workflow. Where available, use a dedicated platform icon tool for exact asset production. Otherwise use existing capabilities within scope.
 
-If a dedicated platform icon-production skill is installed and the metaphor is settled, let it lead generation, export, and installation. Otherwise use already available image generation. Do not add a paid API, CLI, or dependency without approval.
+Design for the target format. For a full-bleed square, avoid baked platform masks, device frames and stray margins. For adaptive assets, preserve foreground and background layers and inspect the silhouette under different masks. Keep the mark and palette coherent across sizes and appearances.
 
-- Square full-bleed artwork. No baked rounded-square plate, device frame, or extra margin.
-- No letters, numbers, watermarks, or real brand marks.
-- One dominant subject filling most of the canvas. Readable when blurred to about 64px.
-- Default to a matte illustration unless the user asked for glass, clay, sketch, or similar.
-- Keep metaphor and palette stable across sizes and appearances.
+Generate only the requested assets or enough options to settle an open choice. Inspect actual files at full and small sizes, on light and dark backgrounds where relevant. Check dimensions, format, transparency and platform clipping. Report any unverified appearances or surfaces.
 
-Generate only enough candidates to expose a meaningful choice. Inspect each before showing a pick. Reject generic 3D, unrelated characters, and marks that vanish on light or dark backgrounds.
+## Respect the destination
 
-## Ship
-
-An asset request is incomplete until image files exist and have been inspected at full and small sizes. Write into the project's existing icon set and required sizes. Do not invent a second catalog. Apply a system mask only when the platform needs it and the project does not already bake one.
-
-If asked to install or open the app, do that after the assets compile. Report destinations, skipped appearances, and any unverified store listing surface.
+For export-only work, stop at the agreed paths. For project integration, update the existing catalog and its required sizes, then verify the app resolves the intended icon. Install or open the app only when requested. Distinguish exported files, compiled assets, installed appearance and store listing evidence.

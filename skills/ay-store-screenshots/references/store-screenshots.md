@@ -6,11 +6,11 @@ Use this reference for Apple App Store screenshot upload candidates, not product
 
 Confirm the app and release build, platforms, device classes, orientations, locales, screenshot slots, and current dimensions. Treat the live App Store Connect form and [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) as authoritative. Apple currently accepts one to ten JPEG or PNG files per slot and rejects alpha or transparency.
 
-Order the deck around approved product claims. Lead with the strongest user outcome, give each slide one job, and make its headline readable at storefront-thumbnail size. Disclose paid requirements when a depicted capability needs an in-app purchase. If the story or visual direction is unsettled, present one recommended deck direction and one representative slide for approval.
+Order the deck around approved product claims. Lead with the strongest user outcome, give each slide one job, and make its headline readable at storefront-thumbnail size. Disclose paid requirements when a depicted capability needs an in-app purchase. If the direction needs approval, recommend a story and describe one representative layout. Render a preview when authorized.
 
 ## Capture the shipped product
 
-Run the current release candidate and capture it on the target simulator, device, or Mac at native scale. Use an existing demo account or deterministic fictional data. Never expose a real person's account, network, hardware, health, financial, or location data. Remove cursors, debug overlays, failure alerts, and unrelated system UI before capture.
+Check supplied captures against the target build, locale, screen state and scale. For missing or stale sources, capture the current release candidate on an authorized simulator, device or Mac at native scale. Use an existing demo account or deterministic fictional data. Never expose a real person's account, network, hardware, health, financial, or location data. Remove cursors, debug overlays, failure alerts, and unrelated system UI before capture.
 
 The app surface in an upload candidate must remain an exact captured layer. Scale proportionally and crop only with intent; never stretch, repaint, regenerate, or silently improve controls, text, content, or product states. Recapture after material UI changes. Image generation may explore art direction or create truthful background decoration, but it must not fabricate the app itself.
 
@@ -26,13 +26,13 @@ Render directly at each final size with local fonts. Connected multi-slide art i
 
 ## Validate the exported files
 
-Run the bundled validator once per slot directory with dimensions taken from current Apple documentation:
+Run the bundled validator once per slot directory using the current dimensions for that slot. Set `SKILL_DIR` to the installed directory containing `SKILL.md` and `SLOT_DIR` to the absolute path of the export directory. The example assumes a 2880×1800 target.
 
 ```bash
-python3 scripts/validate_store_screenshots.py store-screenshots/mac/en-US --size 2880x1800
+python3 "$SKILL_DIR/scripts/validate_store_screenshots.py" "$SLOT_DIR" --size 2880x1800
 ```
 
-Then inspect the final pixels and thumbnails. Verify proportional UI geometry, complete copy and glyphs, readable hierarchy, safe margins, useful variation, truthful claims, fictional data, rights, and no private or debug material. Re-export from saved state and compare the outputs. Keep experiments outside upload-candidate folders.
+Decode every export and inspect the final pixels and thumbnails. Compare the captured area against a proportional render of the source with the same crop. Account for resampling and encoding changes. If the source is missing, leave fidelity unverified. Verify proportional UI geometry, complete copy and glyphs, readable hierarchy, safe margins, useful variation, truthful claims, fictional data, rights, and no private or debug material. Re-export from saved state and compare the outputs. Keep experiments outside upload-candidate folders.
 
 Report rendering, script validation, visual inspection, upload acceptance, and submission as separate evidence. This skill stops before upload.
 

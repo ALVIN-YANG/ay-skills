@@ -5,8 +5,6 @@ description: Create or verify reproducible Apple App Store screenshot sets. Use 
 
 # AY Store Screenshots
 
-Turn current shipped UI into truthful, reproducible upload candidates. Stop before App Store Connect upload or other release work.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -17,18 +15,28 @@ Turn current shipped UI into truthful, reproducible upload candidates. Stop befo
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Build the deck
+## Protect the captured UI
 
-Read [the screenshot workflow](references/store-screenshots.md). Establish the release build, source captures, device slots, orientations, locales, ordered claims, and current Apple dimensions. If art direction is open, propose one direction and one representative slide before producing the set.
+Establish the release build, source captures, device slots, orientations, locales, claims and current Apple dimensions. Use the relevant sections of [the screenshot workflow](references/store-screenshots.md). For an audit alone, compare the exports to their sources and report gaps without regenerating them.
 
-Capture the running release candidate. Keep its visible app surface as an exact proportional layer; do not repaint, regenerate, or silently improve the product UI. Do not change application code merely to create a better screenshot. Use fictional data and recapture when the shipped UI changes.
+Reuse verified captures from the target build. Recapture when missing or stale, using fictional data and an authorized target. Preserve the app surface as an exact proportional layer. Never repaint controls, invent states or change application code to improve a screenshot.
 
-Prefer an existing project renderer. Otherwise create the smallest local, data-driven renderer that fits the repository stack. Installing a dependency, copying a third-party template, or using a hosted service needs approval. Persist source paths, slide order, copy, locales, target sizes, crop behavior, and the export command so another machine can reproduce the deck.
+## Compose reproducibly
 
-## Prove the exports
+If a material direction is open, propose the story and layout. For a requested preview, stop at the representative slide. Once the set is approved or delegated, reuse the project renderer or create the smallest suitable local renderer within scope. New dependencies, third-party templates and hosted services need approval.
 
-Inspect final pixels and storefront-size thumbnails. Check truthful claims, paid-feature disclosure, private data, copy, glyphs, truncation, safe margins, proportional geometry, and right-to-left layouts where relevant.
+Keep source paths, order, copy, locales, sizes, crop behavior and export command reproducible. Keep experiments outside upload-candidate directories.
 
-Run `python3 scripts/validate_store_screenshots.py <slot-directory> --size WIDTHxHEIGHT` once per locale and device slot. It checks count, encoding, exact dimensions, and PNG transparency without external packages; it does not replace visual inspection or current Apple documentation.
+## Check each export
 
-Finish with the source-to-output mapping, export command, validation results, and any unverified device or locale. Keep experiments outside upload-candidate directories and hand upload, submission, review, and rejection work to a release workflow.
+Inspect decoded final pixels and storefront thumbnails. Check claims, paid-feature disclosure, private data, glyphs, truncation, safe margins, geometry and right-to-left layouts where relevant. Compare to the source at the intended scale and crop.
+
+Resolve `SKILL_DIR` to the directory containing this skill's `SKILL.md`. Run once per locale and device slot with the absolute export directory and dimensions from current Apple specifications.
+
+```bash
+python3 "$SKILL_DIR/scripts/validate_store_screenshots.py" "$SLOT_DIR" --size "${WIDTH}x${HEIGHT}"
+```
+
+This checks file count, format headers, dimensions and PNG transparency flags. Verify decoding, visual fidelity and reproducibility separately.
+
+Report the source-to-output mapping, export command, validation and any unchecked device or locale. Stop before upload or submission.

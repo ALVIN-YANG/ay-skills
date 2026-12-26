@@ -5,8 +5,6 @@ description: Build or debug streaming voice playback on iOS or macOS. Use when A
 
 # AY Audio
 
-Deliver continuous voice playback by proving each audio boundary instead of patching symptoms.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -17,32 +15,22 @@ Deliver continuous voice playback by proving each audio boundary instead of patc
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Establish the audio contract
+## Locate the first failing boundary
 
-Inspect provider documentation and a live response. Record transport, encoding, sample rate, channels, bit depth, endianness, framing, and whether chunks are raw audio or complete files. Decode wrappers such as hex exactly once. Never infer format from a filename or old implementation.
+Start with available traces, code and same-turn artifacts. Check the provider contract against the actual response where available. Establish transport, codec, rate, channels, sample format, byte order and framing. Distinguish network fragments from packets or complete files. Decode transport wrappers exactly once.
 
-Map `provider → transport → parser/decoder → mixer → device`. Reproduce with a fixed sentence and the user's actual output route.
+Trace `provider → transport → parser/decoder → mixer → device`. Choose the smallest comparison that separates the likely causes. Use a fixed, non-sensitive phrase and the affected output route for authorized reproduction. Protect audio and credentials. When a live call, recording or device check is outside scope, identify the evidence gap and continue with available inputs.
 
-## Isolate the failing boundary
+Compare independent decoding of the provider bytes with mixer and audible output from the same turn where possible.
 
-Capture provider bytes and, when applicable, digital mixer output from the same turn. Decode or play each through an independent path.
+- A faulty source artifact suggests a request, transport or service issue.
+- Corruption first appearing at the mixer suggests parsing, conversion, scheduling or buffering.
+- Clean digital audio with audible artifacts points toward routing, competing engines, lifecycle or hardware.
 
-- Bad provider artifact points to request, contract, voice, or service.
-- Clean provider bytes but bad mixer output points to parsing, conversion, scheduling, or buffering.
-- Clean mixer output but bad audible output points to routing, competing engines, lifecycle, or hardware.
+## Fix and verify within scope
 
-Run the smallest check that separates competing hypotheses. Do not hand-write MP3 frame repair or repeatedly tune buffers before locating the bad boundary.
+For changes, consult the relevant [Apple streaming voice guidance](references/apple-streaming-voice.md). Prefer provider-native PCM for simple speech when compatible. Preserve required compressed formats with an incremental system parser. Avoid speculative frame repair and buffer tuning.
 
-## Implement the narrow path
+Make capture, playback, interruption and cancellation ownership explicit. Preserve intended duplex behavior. Isolate callbacks by turn so canceled streams cannot complete a later turn. Settle callbacks before disposal.
 
-Prefer provider-native linear PCM for simple streaming speech. Use an incremental system parser only when compressed transport is required.
-
-Keep one explicit ownership state for listening, speaking, interruption, and cancellation. Design full-duplex deliberately. Tag turns so stopped streams cannot finish into later turns, and dispose queues only after callbacks settle.
-
-Read [Apple streaming voice](references/apple-streaming-voice.md) before changing an Apple pipeline; it contains PCM, queue lifecycle, compressed fallback, graph ownership, and device-verification details.
-
-## Prove the audible result
-
-Verify request payload and playback format, then run the real app through consecutive turns, interruption, replay, and capture resume. Check byte counts, start, finish, cancellation, underrun, and errors.
-
-Builds and digital tests do not prove clean sound. Keep implementation, automated checks, installed runtime, and human listening as separate evidence. Ask the user for the final perceptual verdict when the symptom is audible.
+Verify the affected path with relevant consecutive turns, interruption, replay and capture resume. Check actual format, byte counts, starts, completions, cancellations, underruns and errors. Distinguish automated checks, installed runtime observations and listening evidence. Leave audible quality unverified until someone listens on the affected route.

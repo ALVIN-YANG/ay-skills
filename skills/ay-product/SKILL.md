@@ -15,37 +15,18 @@ description: Research a product idea or define its requirements. Use when decidi
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Frame the decision and evidence
+## Decide what the evidence supports
 
-Inspect supplied material and the product or repository. Name the decision: validate, build, narrow, differentiate, or stop. Frame the user, trigger, job, current workaround, consequence, and riskiest hypotheses.
+Identify the user, trigger, job, current workaround and consequence from the brief, product and available evidence. Use the relevant [product guidance](references/product-modes.md) for unresolved questions about discovery, diagnosis, validation or sensitive data. Keep settled scope and terms intact.
 
-Research only when permitted and decision-relevant. Prefer primary sources. Company pages prove offerings, not demand. Never invent research, traction, quotes, or measurements. Separate facts, inferences, recommendations, and assumptions.
+Research where permitted and consequential. Prefer primary sources. A competitor's page can establish its offering. Demand needs evidence from users or behavior. Separate observations, inferences and proposals. Never invent interviews, quotes, traction or targets.
 
-Diagnose observed behavior before redesigning an existing product. Preserve approved choices unless unsafe or impossible. With weak evidence, do not manufacture a PRD.
+For an open idea, compare credible alternatives including doing nothing. Recommend a focused user, job and reason to switch. Identify the assumption most likely to reverse that choice, the cheapest credible test and what would make you narrow, build or stop. Consider feasibility, distribution, viability and harm where they affect the decision.
 
-## Converge with minimal interruption
+For an existing product, diagnose observed behavior before proposing new features. For a fixed brief, translate approved decisions directly into testable behavior. If a PRD is requested on thin evidence, label hypotheses and validation gaps. Avoid presenting a proposal as validated demand.
 
-Find discoverable facts yourself. Ask one compact batch only when a choice changes user, behavior, scope, cost, or risk. Recommend a default and tradeoff.
+## Make the decision usable
 
-When direction is open, compare doing nothing, workarounds, products, and substitutes. Derive the switching trigger and wedge instead of listing features.
+Match detail to the deliverable. A validation plan needs an observable signal, window, guardrail and decision rule. Specify the denominator for rates. A product definition should connect goals and non-goals to journeys, states and requirements. Make important edge cases testable, including cancellation, recovery, permissions and safe defaults where relevant.
 
-Choose one user, job, and wedge for a broad concept. Test value, usability, feasibility, viability, ethics, and distribution. Give critical assumptions a test, evidence, and decision rule. No-build is valid.
-
-Read [product modes](references/product-modes.md) when deciding among a new idea, existing-product diagnosis, fixed brief, validation-only proposal, or sensitive product.
-
-## Deliver the product definition
-
-Include only relevant items:
-
-- user, trigger, job, evidence, current alternative, and thesis
-- chosen position, switch reason, tradeoffs, goals, and non-goals
-- journey, stable terms, states, rules, and traceable requirements
-- testable acceptance for relevant empty, cancel, failure, recovery, permission, and safe-default behavior
-- measurements with signal, denominator, window, guardrail, and decision rule; never invent targets
-- assumptions, tests, risks, dependencies, and open decisions
-
-Do not force sections or hide missing evidence with detail. Distinguish proposals, validated demand, technical proof, and release readiness.
-
-Create files only for a requested handoff. Preserve terms and state names for downstream traceability. Stop before design and implementation unless authorized.
-
-Report the recommendation, evidence, tradeoffs, and what still requires user or technical validation.
+Explain the key tradeoff and what still needs user or technical validation. Create files only for a requested handoff. Design, implementation and release require their own scope.

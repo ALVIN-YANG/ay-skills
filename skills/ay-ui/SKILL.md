@@ -5,8 +5,6 @@ description: Design product interfaces. Use when defining app screens, visual di
 
 # AY UI
 
-Turn approved product behavior into a coherent interface, then preserve the approved decisions for implementation.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -17,22 +15,18 @@ Turn approved product behavior into a coherent interface, then preserve the appr
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Establish the visual contract
+## Preserve the product
 
-Inspect the approved requirements, product or repository, existing brand and design system, target platform, real content, and supplied references. Extract the primary journey, stable domain terms, screen inventory, reusable states, and platform constraints. Do not rename or silently change approved product behavior.
+Use the approved flows, real content, supplied references, existing components, platform conventions and brand. Preserve domain terms, behavior and navigation constraints. Identify the screen or state that best tests the design under realistic density.
 
-If the visual direction is open, recommend one distinctive direction with its rationale, typography, color, spacing, surface treatment, and one signature idea. Show only alternatives that expose a material tradeoff, then wait. Use already available design or image capabilities; adding a paid tool or dependency needs approval.
+If a material direction is still open, recommend one with a concrete rationale and wait for the decision. When the user delegates creative choices, exercise that judgment within scope. Keep typography, spacing, color, surfaces and icon language coherent across the set.
 
-## Design through visible checkpoints
+## Match the requested output
 
-Start with the screen that best tests hierarchy, content density, navigation, and the chosen visual idea. Produce and inspect an actual rendered checkpoint before presenting it. A prose description or `design.md` alone is not a screen design. If no rendering capability is available, state that limitation instead of representing text as visual approval.
+For screen designs, produce and inspect actual renders using available tools. Check the primary action, hierarchy, realistic text lengths and navigation at target sizes. Cover relevant loading, empty, error, permission, cancellation, recovery, disabled and accessibility states. Adapt layouts to platform and width. If rendering is unavailable, say which visual checks remain open.
 
-Collect feedback that changes a decision, update the visual contract, then continue screen by screen unless the user explicitly asks for a batch.
+Honor requested screen-by-screen approvals. For an authorized set, work through the related screens together. Apply feedback locally unless it changes a shared component or interaction, then check every affected screen.
 
-Keep tokens, components, icon language, content model, device frame, and approved assets consistent. Treat feedback as local unless it changes the shared contract. Cover loading, empty, error, permission, cancellation, recovery, disabled, and accessibility states when relevant. Account for responsive or platform-specific behavior instead of stretching one screenshot everywhere.
+For a design system or document-only handoff, use the supplied decisions and assets directly. Record the requested tokens, components, states, flows, responsive rules and accessibility behavior in `design.md` or the agreed destination. Distinguish proposals and unresolved constraints from approved decisions. Cross-check referenced assets against the handoff and exclude rejected drafts.
 
-## Hand off the approved design
-
-When the user has approved the design set and requested a durable handoff, create `design.md` or the repository's established equivalent. Record only approved decisions: visual thesis, tokens, components, screens, flows, product terms and states, responsive rules, accessibility, asset paths, non-goals, and unresolved implementation constraints. Reference final assets rather than rejected drafts.
-
-Verify that the document and image set describe the same product. Stop before frontend code unless implementation is separately authorized.
+Keep implementation and new paid tools or dependencies within explicit authorization.

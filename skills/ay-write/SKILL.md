@@ -15,29 +15,24 @@ description: Write or edit Chinese and English prose, including fiction and line
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Writing
+## Deliver the requested text
 
-Deliver the requested text directly. Give editing notes or alternatives only on request. Match reader, voice, form and length.
+Match the reader, voice, form and length. Give editing notes or alternatives only on request. Learn the author's voice from the draft or samples. Respect the requested editing scope. Remove padding before restructuring. Preserve viewpoint, uncertainty and chronology.
 
-Choose a point worth developing. Fulfill the title's promise. Cut empty previews and repeated conclusions. Restore missing reasons, subjects or conditions. Verify factual claims against primary sources. Preserve uncertainty, attribution and literals. Label hypothetical examples. Only requested fiction may invent events.
+Preserve attribution, conditions, quantities and literals. Check claims against supplied material. Respect source-only requests. Verify new factual claims against primary sources. Never invent the author's experiences or results. Label hypothetical examples and reserve invented events for requested fiction.
 
-For rewrites, factual explanations and Chinese articles, read [clear-prose.md](references/clear-prose.md). Learn voice from the draft or supplied samples. For 去 AI 味, remove padding first. Restructure only where the argument or story needs it. Check new claims against the source, even in asides.
+## Choose guidance by deliverable
 
-## By task
+Consult only the relevant sections. A short edit or answer can stand alone.
 
-- Q&A and FAQ: answer each question directly. Preserve follow-ups and version conditions. Make entries independently readable.
-- Explanations and selection articles: lead with the answer and decisive conditions. Explain mechanisms in understanding order. Include tradeoffs that affect the choice.
-- Technical deep dives: use [deep-dive-articles.md](references/deep-dive-articles.md) for question-driven sections, running examples, pinned sources, worked numbers, and hand-written SVG diagrams.
-- Tutorials: give prerequisites, actions, observable checks, and relevant failure conditions. Writing instructions does not authorize execution.
-- Reference: organize for lookup with stable terms.
-- Integration handoffs: document established contracts using [integration-docs.md](references/integration-docs.md).
-- Stories and speeches: preserve viewpoint, pacing, and voice.
-- Social and video: use [social-writing.md](references/social-writing.md) for platform and timing.
+- For substantial rewrites, 去 AI 味 or Chinese explanation, use [clear prose](references/clear-prose.md). Cut repeated conclusions and restore missing reasons or subjects.
+- For [technical articles, Q&A and guides](references/technical-articles.md), answer directly and preserve follow-ups, version limits and standalone entries. Explanations and comparisons lead with the answer and decisive conditions. Tutorials need observable checks and failure conditions. Writing commands does not authorize running them.
+- For [technical deep dives](references/deep-dive-articles.md), develop a running example with pinned sources and worked numbers. Use hand-written SVG for precise mechanisms.
+- For consumer [integration handoffs](references/integration-docs.md), document established behavior for the requested release and client.
+- For [social posts and video scripts](references/social-writing.md), match platform, voice and timing. For stories and speeches, protect viewpoint and pacing.
 
-For technical writing beyond factual explanations, read [technical-articles.md](references/technical-articles.md).
+## Check the result
 
-## Delivery
+Honor text-only scope and requested styles. For full explanatory articles, illustrate the opening and important modules using [visual guidance](references/visuals.md) and the bundled cast. Deep dives use their SVG guidance instead. Keep narrow edits, questions and procedures within their requested format.
 
-Illustrate full explanatory articles at the opening and by module. Use [visuals.md](references/visuals.md) for cinematic realism and the bundled cast. Deep dives use the SVG style above. Honor requested styles and text-only scope.
-
-Verify coverage, facts, links, assets, and layout. Report unavailable images. AI review cannot prove reader comprehension or recall. Publishing, paid tools, dependencies, and skill edits require separate authorization.
+Verify facts, links, assets and layout. Report unavailable images. AI review cannot establish reader comprehension or recall. Publishing, paid tools, dependency changes and skill edits require authorization.

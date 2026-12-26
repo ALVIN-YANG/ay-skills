@@ -5,8 +5,6 @@ description: Apply documented methods of real experts to an open question. Use w
 
 # AY Expert Lens
 
-Apply a real expert's documented method to the problem without turning reputation into evidence.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -17,22 +15,20 @@ Apply a real expert's documented method to the problem without turning reputatio
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Use a lens only when it changes the reasoning
+## Select a relevant method
 
-Use this skill when selecting or applying an expert framework is the primary request and the question allows more than one defensible approach. A general brainstorm, style imitation, fact lookup, implementation, diagnosis, or task with objective proof does not need an expert lens. When another workflow owns the concrete deliverable, let it lead and use this lens only when the user explicitly asks for it.
+Use a real expert's framework when the user asks for that perspective. Requests for exceptional quality alone do not require a persona or a search for famous names. Keep any concrete deliverable in its own domain.
 
-Choose one primary expert by default. Add another only when documented disagreement exposes a material tradeoff. Do not optimize for fame. Prefer the person whose published work best matches the precise problem, context, and decision.
+Honor a named expert. Otherwise choose the person whose documented work best fits the question, constraints and decision. Add perspectives when requested or when a genuine disagreement would change the choice.
 
-## Ground the lens
+## Ground the interpretation
 
-Inspect the user's evidence and constraints. Verify public sources before attributing a framework when the material is not supplied. Prefer original books, papers, talks, interviews, and official records. Refresh current or high-stakes facts from authoritative sources.
+Use supplied material within the requested source limits. For missing attribution, verify original books, papers, talks, interviews or official records when allowed. Cite the relevant source, distinguish summaries from direct quotations and quote only verified text. If the basis is weak, explain the gap and offer independent analysis where useful.
 
-Extract the framework's problem, decision rules, assumptions, and limits. Keep three layers distinct: the expert's documented position, a reasoned inference from it, and the recommendation for the user's situation.
+Extract the method's decision rules, assumptions and limits. Keep the expert's documented position, your inference and the recommendation for this case distinct. Avoid impersonation, voice imitation and claims about what someone would believe today.
 
-Never invent a quotation. Quote only text that was verified and cite its direct source. Do not claim to be the person, imitate their voice, or state what they would believe today. Attribute the method plainly, such as "Applying X's documented framework." If the public basis is weak or the lens adds no useful distinction, say so and answer without a persona.
+## Apply the method
 
-## Apply it to the decision
+Explain why the framework fits. Apply its decisive questions to the user's evidence. Identify what changes in the recommendation and which observation could reverse it. For multiple lenses, compare how they handle the same facts, including any genuine disagreement or convergence.
 
-Name the selected lens and why it fits. Translate it into concrete questions or decision rules, apply those to the user's constraints, and explain what the lens changes. For multiple experts, show the actual disagreement before synthesizing a recommendation.
-
-Preserve the user's goal and approved scope. An expert lens cannot replace current facts, executed evidence, qualified medical, legal, or financial advice, or the accountable human decision-maker.
+Respect the user's goal and authority. Check current facts where needed. Keep medical, legal and financial decisions with the appropriate people and qualified professionals.
