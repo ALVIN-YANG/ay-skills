@@ -33,6 +33,6 @@ Consult only the relevant sections. A short edit or answer can stand alone.
 
 ## Check the result
 
-Honor text-only scope and requested styles. For full explanatory articles, illustrate the opening and important modules using [visual guidance](references/visuals.md) and the bundled cast. Deep dives use their SVG guidance instead. Keep narrow edits, questions and procedures within their requested format.
+Honor text-only scope and requested styles. For full explanatory articles, illustrate the opening and important modules using [visual guidance](references/visuals.md) and load only the portraits needed for those images. Use local files first. Skip downloads for text-only work, diagrams and explicit user references. Deep dives use their SVG guidance instead. Keep narrow edits, questions and procedures within their requested format.
 
 Verify facts, links, assets and layout. Report unavailable images. AI review cannot establish reader comprehension or recall. Publishing, paid tools, dependency changes and skill edits require authorization.

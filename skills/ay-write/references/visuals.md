@@ -18,18 +18,22 @@ Match each major article point to a visible element. Combine repeated explanatio
 
 ## Keep a recurring cast
 
-Choose the needed characters from these eight bundled portraits. Inspect their actual images and pass those files to the image-generation capability as identity and style references. A later explicit user reference takes precedence. The white portrait backdrop establishes the reference, not a required setting for every article.
+Choose only the portraits needed for the scene. An explicit user reference takes precedence. Skip this step for text-only work, hand-drawn SVGs, other styles and images without the recurring cast.
 
-| Character | Identity reference |
-|---|---|
-| DeepSeek / 鲸鱼娘 | [deepseek.png](../assets/characters/deepseek.png): blue waves, fin ears, navy maid dress, whale tail |
-| ChatGPT娘 | [chatgpt.png](../assets/characters/chatgpt.png): white hair, horns, pearly gown, dragon wings and tail |
-| Claude娘 | [claude.png](../assets/characters/claude.png): copper hair, ivory-orange-black scholar gown, book |
-| Gemini娘 | [gemini.png](../assets/characters/gemini.png): blue-violet hair, cat ears and tail, star ornaments |
-| GLM娘 | [glm.png](../assets/characters/glm.png): black hair, black-white scholar gown, Z ornaments, black book |
-| Grok娘 | [grok.png](../assets/characters/grok.png): blonde twin tails, black-burgundy gown, gold-edged axe |
-| Kimi娘 | [kimi.png](../assets/characters/kimi.png): silver curls, moon and music ornaments, piano-key skirt |
-| Qwen娘 | [qwen.png](../assets/characters/qwen.png): blue braid, blue-white Chinese-inspired robe, folding fan |
+From the installed `ay-write` directory, call the [portrait resolver](../scripts/character_assets.py) with the selected names. For example, for a scene featuring Kimi and Qwen, run `python3 scripts/character_assets.py kimi qwen`. It prints one verified file path per portrait. The full offline edition includes all eight originals. The resolver checks the installed files and user cache before downloading each missing portrait from a pinned GitHub revision. Use `--offline` when network access is unavailable or outside the approved scope.
+
+Inspect the returned files and pass them to the image-generation capability as identity and style references. The white backdrop is optional. If a reference is unavailable, finish the authorized writing and identify the affected illustrations. Do not substitute the textual cues below for the actual image.
+
+| Character | Resolver name | Visual cues |
+|---|---|---|
+| DeepSeek / 鲸鱼娘 | `deepseek` | Blue waves, fin ears, navy maid dress, whale tail |
+| ChatGPT娘 | `chatgpt` | White hair, horns, pearly gown, dragon wings and tail |
+| Claude娘 | `claude` | Copper hair, ivory-orange-black scholar gown, book |
+| Gemini娘 | `gemini` | Blue-violet hair, cat ears and tail, star ornaments |
+| GLM娘 | `glm` | Black hair, black-white scholar gown, Z ornaments, black book |
+| Grok娘 | `grok` | Blonde twin tails, black-burgundy gown, gold-edged axe |
+| Kimi娘 | `kimi` | Silver curls, moon and music ornaments, piano-key skirt |
+| Qwen娘 | `qwen` | Blue braid, blue-white Chinese-inspired robe, folding fan |
 
 These user-selected AI-generated portraits interpret fan designs from [蓝色大肥鱼档案馆](https://fisharchive.cc/characters). They establish visual identities, not factual claims about the models or sources for new articles. Keep faces, hairstyles, proportions, clothing palettes, and recurring roles consistent. Use the characters needed for the scene; do not crowd every panel with the entire cast.
 
@@ -57,4 +61,4 @@ Use available capabilities within the approved scope, preserving project convent
 
 If image production is unavailable, finish authorized prose and identify which overview or module images remain unproduced. A prompt or a broken image link is not a finished asset. Do not silently substitute an unrelated diagram or generic stock image.
 
-Keep any editable source, save article-bound assets beside the deliverable or in its existing asset directory, and provide useful alt text. Place module images beside the passages they explain. At thumbnail size check the topic and hierarchy; at intended reading size check coverage, label readability, arrow direction, conditions, and factual implications. Compare character identity against the bundled reference across all images. Do not require detailed labels to be readable in a thumbnail. Verify placement and licenses. Remove unnecessary extra figures.
+Keep any editable source, save article-bound assets beside the deliverable or in its existing asset directory, and provide useful alt text. Place module images beside the passages they explain. At thumbnail size check the topic and hierarchy; at intended reading size check coverage, label readability, arrow direction, conditions, and factual implications. Compare character identity against the selected reference across all images. Do not require detailed labels to be readable in a thumbnail. Verify placement and licenses. Remove unnecessary extra figures.
