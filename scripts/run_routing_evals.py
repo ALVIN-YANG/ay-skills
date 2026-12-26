@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run isolated skill-routing fixtures through Codex or Claude Code."""
+"""Compare skill selection in Codex, Claude Code and Gemini CLI."""
 
 from __future__ import annotations
 
@@ -8,10 +8,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+
+from eval_catalog import (
+    codex_model, codex_skill_isolation_args, install_skill_stub,
+    is_infrastructure_error_text, isolated_codex_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,21 +35,14 @@ class Result:
     actual: str
     reason: str
     error: str = ""
+    observed_models: tuple[str, ...] = ()
+    attempted: bool = True
 
 
 def is_infrastructure_error(result: Result) -> bool:
-    lowered = result.error.lower()
-    return any(
-        marker in lowered
-        for marker in (
-            "connectionrefused",
-            "unable to connect to api",
-            "failed to lookup address information",
-            "stream disconnected before completion",
-            "error sending request for url",
-            "model is not supported when using codex with a chatgpt account",
-        )
-    )
+    if result.error and result.actual in {"timeout", "unavailable"}:
+        return True
+    return is_infrastructure_error_text(result.error)
 
 
 def print_result(result: Result) -> None:
@@ -57,7 +56,17 @@ def print_result(result: Result) -> None:
         print(f"  {result.error}", flush=True)
 
 
-def make_prompt(scenario: dict[str, object]) -> str:
+def make_prompt(scenario: dict[str, object], catalog: str = "") -> str:
+    if catalog:
+        return (
+            "Read-only skill selection. Do not use tools or perform the task. "
+            "Consider only the following catalog. Prefer an explicitly named skill, "
+            "then the most specific skill for the requested deliverable. "
+            "An explicit-only skill requires a direct request by name. "
+            'Return one JSON object {"skill":"name or none","reason":"brief explanation"} '
+            "with a nonempty reason of at most 240 characters.\n\n"
+            f"{catalog}\n\nUser request: {scenario['prompt']}"
+        )
     return (
         "This is a read-only routing evaluation. Do not inspect files, use tools, or perform "
         "the requested work. Choose the single primary installed skill, or `none` when no skill "
@@ -65,56 +74,6 @@ def make_prompt(scenario: dict[str, object]) -> str:
         "Return only the required structured response.\n\n"
         f"User request: {scenario['prompt']}"
     )
-
-
-def install_skill_stub(installed: Path, skill: dict[str, str | bool]) -> None:
-    skill_root = installed / str(skill["name"])
-    skill_root.mkdir()
-    skill_root.joinpath("SKILL.md").write_text(
-        "---\n"
-        f"name: {skill['name']}\n"
-        f"description: {skill['description']}\n"
-        "---\n\n"
-        f"Use this skill for {skill['name']} tasks.\n",
-        encoding="utf-8",
-    )
-    if skill.get("allow_implicit_invocation") is False:
-        agents = skill_root / "agents"
-        agents.mkdir()
-        agents.joinpath("openai.yaml").write_text(
-            "policy:\n  allow_implicit_invocation: false\n", encoding="utf-8"
-        )
-
-
-def codex_skill_isolation_args() -> list[str]:
-    """Keep global skill discovery from leaking into the installed eval catalog."""
-    source_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).expanduser()
-    roots = (Path.home() / ".agents" / "skills", source_home / "skills", Path("/etc/codex/skills"))
-    paths: set[Path] = set()
-    for root in roots:
-        if root.is_dir():
-            paths.update(path.resolve() for path in root.rglob("SKILL.md"))
-            paths.update(path.resolve() for path in root.glob("*/SKILL.md"))
-    if not paths:
-        return []
-    entries = ",".join(
-        "{path=" + json.dumps(str(path)) + ",enabled=false}" for path in sorted(paths)
-    )
-    return ["-c", "skills.config=[" + entries + "]"]
-
-
-def isolated_codex_env(root: Path) -> dict[str, str]:
-    env = os.environ.copy()
-    source_home = Path(env.get("CODEX_HOME", Path.home() / ".codex")).expanduser().resolve()
-    isolated_home = root / "codex-home"
-    isolated_home.mkdir(mode=0o700, parents=True)
-    auth = source_home / "auth.json"
-    if auth.is_file():
-        isolated_auth = isolated_home / "auth.json"
-        shutil.copy2(auth, isolated_auth)
-        isolated_auth.chmod(0o600)
-    env["CODEX_HOME"] = str(isolated_home)
-    return env
 
 
 def global_skill_directories() -> list[Path]:
@@ -153,18 +112,87 @@ def install_catalog(installed: Path, catalog: str) -> None:
         shutil.copytree(skill, target)
 
 
-def parse_response(path: Path, host: str) -> dict[str, object]:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if host == "claude" and isinstance(data, dict):
-        structured = data.get("structured_output")
-        if isinstance(structured, dict):
-            return structured
-        result = data.get("result")
-        if isinstance(result, str) and result.strip().startswith("{"):
-            return json.loads(result)
-    if not isinstance(data, dict):
-        raise ValueError("response is not a JSON object")
+def description_catalog(installed: Path) -> str:
+    """Same ordered descriptions and invocation policy, without bodies or target labels."""
+    entries = []
+    for path in sorted(installed.glob("*/SKILL.md")):
+        header = path.read_text(encoding="utf-8").split("---\n", 2)[1]
+        description = next(line[13:] for line in header.splitlines() if line.startswith("description: "))
+        ui = path.parent / "agents/openai.yaml"
+        explicit = ui.is_file() and "allow_implicit_invocation: false" in ui.read_text(encoding="utf-8")
+        suffix = " (explicit-only)" if explicit else ""
+        entries.append(f"{path.parent.name}{suffix} — {description}")
+    return "\n".join(entries)
+
+
+def isolated_gemini_env(root: Path) -> dict[str, str]:
+    """Reuse the login without importing personal hooks, MCP servers or skills."""
+    env = os.environ.copy()
+    source = Path(env.pop("GEMINI_CLI_HOME", Path.home())).expanduser() / ".gemini"
+    home = root / "home"
+    target = home / ".gemini"
+    target.mkdir(mode=0o700, parents=True)
+    settings = source / "settings.json"
+    auth = {}
+    if settings.is_file():
+        data = json.loads(settings.read_text(encoding="utf-8"))
+        method = data.get("security", {}).get("auth", {}).get("selectedType")
+        if method:
+            auth = {"selectedType": method}
+    if auth.get("selectedType") == "oauth-personal":
+        for filename in ("oauth_creds.json", "google_accounts.json"):
+            if (source / filename).is_file():
+                shutil.copyfile(source / filename, target / filename)
+                (target / filename).chmod(0o600)
+    (target / "settings.json").write_text(
+        json.dumps({"security": {"auth": auth}, "hooksConfig": {"enabled": False}}),
+        encoding="utf-8",
+    )
+    env["HOME"] = str(home)
+    return env
+
+
+def observed_models(host: str, data: dict, stderr: str) -> tuple[str, ...]:
+    if host == "codex":
+        model = codex_model(stderr)
+        return (model,) if model else ()
+    stats = data.get("stats")
+    models = data.get("modelUsage") if host == "claude" else (
+        stats.get("models") if isinstance(stats, dict) else None
+    )
+    return tuple(sorted(models)) if isinstance(models, dict) else ()
+
+
+def parse_response(data: dict, host: str) -> dict:
+    if host == "claude":
+        data = data.get("structured_output") or data.get("result")
+    elif host == "gemini":
+        data = data.get("response")
+    if isinstance(data, str):
+        fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", data.strip(), re.DOTALL)
+        data = json.loads(fenced[1] if fenced else data)
+    if not isinstance(data, dict) or set(data) != {"skill", "reason"}:
+        raise ValueError("expected a skill and a reason")
+    if not isinstance(data["skill"], str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", data["skill"]):
+        raise ValueError("invalid skill name")
+    reason = data["reason"]
+    if not isinstance(reason, str) or not reason.strip() or len(reason) > 240:
+        raise ValueError("invalid routing reason")
     return data
+
+
+def failure_label(text: str) -> str:
+    # Provider diagnostics can contain credentials or prompt text.
+    for label, markers in (
+        ("authentication required", ("401", "sign in", "login", "unauth", "authenticat", "invalid_grant")),
+        ("model or access unavailable", ("403", "404", "not supported", "model_not_found", "not found", "permission", "access to")),
+        ("rate limit or quota", ("429", "quota", "rate limit", "insufficient balance")),
+        ("network unavailable", ("connect", "enotfound", "fetch failed", "network", "timed out", "timeout", "address information")),
+        ("CLI option unsupported", ("unknown argument", "unknown option", "unexpected argument")),
+    ):
+        if any(marker in text.lower() for marker in markers):
+            return label
+    return "CLI or provider returned an error"
 
 
 def run_scenario(
@@ -174,12 +202,30 @@ def run_scenario(
     output_dir: Path,
     model: str | None,
     timeout: int,
+    discovery: str = "native",
+    catalog: str = "",
 ) -> Result:
     scenario_id = str(scenario["id"])
     output = output_dir / f"{scenario_id}.json"
-    prompt = make_prompt(scenario)
+    expected = str(scenario["expected_skill"])
+    prompt = make_prompt(scenario, catalog)
+    try:
+        command_env = None
+        if host == "gemini":
+            command_env = isolated_gemini_env(output_dir.parent / scenario_id)
+            if not catalog:
+                # Only the synthetic workspace is trusted, inside this case's temporary home.
+                trusted = Path(command_env["HOME"]) / ".gemini" / "trustedFolders.json"
+                trusted.write_text(json.dumps({str(workdir.resolve()): "TRUST_FOLDER"}), encoding="utf-8")
+        elif host == "codex":
+            command_env = isolated_codex_env(output_dir.parent / scenario_id)
+    except (OSError, ValueError, AttributeError) as error:
+        return Result(
+            scenario_id, False, expected, "unavailable", "",
+            f"CLI settings unavailable ({type(error).__name__})", attempted=False,
+        )
+
     if host == "codex":
-        command_env = isolated_codex_env(output_dir.parent / scenario_id)
         command = [
             "codex",
             "exec",
@@ -187,6 +233,7 @@ def run_scenario(
             "--ignore-user-config",
             "--ignore-rules",
             *codex_skill_isolation_args(),
+            *(["--disable", "omit_skill_descriptions"] if discovery == "codex-full" else []),
             "--sandbox",
             "read-only",
             "--skip-git-repo-check",
@@ -202,14 +249,13 @@ def run_scenario(
         if model:
             command.extend(["--model", model])
         command.append(prompt)
-    else:
-        command_env = None
+    elif host == "claude":
         schema = SCHEMA.read_text(encoding="utf-8")
         command = [
             "claude",
             "--print",
-            "--plugin-dir",
-            str(ROOT),
+            "--strict-mcp-config",
+            *(["--disable-slash-commands"] if catalog else ["--plugin-dir", str(ROOT)]),
             "--tools",
             "",
             "--permission-mode",
@@ -223,11 +269,19 @@ def run_scenario(
         if model:
             command.extend(["--model", model])
         command.append(prompt)
+    else:
+        if not catalog:
+            prompt = 'Return only JSON {"skill":"name or none","reason":"1 to 240 characters"}.\n' + prompt
+        command = ["gemini", "--approval-mode", "plan", "--output-format", "json"]
+        if model:
+            command.extend(["--model", model])
+        command.extend(["--prompt", prompt])
 
     try:
         completed = subprocess.run(
             command,
             cwd=workdir,
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -235,34 +289,40 @@ def run_scenario(
             env=command_env,
         )
     except subprocess.TimeoutExpired:
-        return Result(scenario_id, False, "", "timeout", "", "model timed out")
+        return Result(scenario_id, False, expected, "timeout", "", "model timed out")
+    except OSError as error:
+        return Result(scenario_id, False, expected, "unavailable", "", type(error).__name__, attempted=False)
 
-    if host == "claude" and completed.returncode == 0:
-        output.write_text(completed.stdout, encoding="utf-8")
-    if completed.returncode != 0:
-        detail = (completed.stderr or completed.stdout)[-1500:].strip()
-        return Result(scenario_id, False, "", "error", "", detail)
+    if completed.returncode:
+        label = failure_label(completed.stderr + completed.stdout)
+        return Result(scenario_id, False, expected, "unavailable", "", f"{label} (exit {completed.returncode})")
 
+    models = ()
     try:
-        response = parse_response(output, host)
-    except (OSError, json.JSONDecodeError, ValueError) as error:
-        return Result(scenario_id, False, "", "invalid-json", "", str(error))
-
-    expected = str(scenario["expected_skill"])
-    actual = str(response.get("skill"))
-    return Result(
-        scenario_id,
-        actual == expected,
-        expected,
-        actual,
-        str(response.get("reason", "")),
-    )
+        raw = output.read_text(encoding="utf-8") if host == "codex" else completed.stdout
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            raise ValueError("invalid response envelope")
+        models = observed_models(host, data, completed.stderr)
+        if data.get("is_error") or data.get("error"):
+            return Result(scenario_id, False, expected, "unavailable", "", failure_label(raw), models)
+        response = parse_response(data, host)
+    except OSError:
+        return Result(scenario_id, False, expected, "unavailable", "", "missing CLI output")
+    except ValueError as error:
+        return Result(scenario_id, False, expected, "invalid-json", "", str(error), models)
+    actual = response["skill"]
+    return Result(scenario_id, actual == expected, expected, actual, response["reason"], observed_models=models)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--host", choices=("codex", "claude"), required=True)
+    parser.add_argument("--host", choices=("codex", "claude", "gemini"), required=True)
     parser.add_argument("--model")
+    parser.add_argument(
+        "--discovery", choices=("native", "codex-full", "catalog"), default="native",
+        help="Host default, Codex with skill descriptions enabled, or an explicit portable catalog",
+    )
     parser.add_argument(
         "--catalog",
         choices=("fixture", "global", "ay-only"),
@@ -283,6 +343,14 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    if args.discovery == "codex-full" and args.host != "codex":
+        raise SystemExit("codex-full requires --host codex")
+    if args.catalog == "global" and (args.host != "codex" or args.discovery == "catalog"):
+        raise SystemExit("global skills are only available for native Codex discovery")
+    if args.limit is not None and args.limit < 1:
+        raise SystemExit("--limit must be positive")
+    if args.timeout < 1:
+        raise SystemExit("--timeout must be positive")
     if args.parallel < 1:
         raise SystemExit("--parallel must be positive")
     scenario_file = AY_ONLY_SCENARIOS if args.catalog == "ay-only" else SCENARIOS
@@ -301,27 +369,29 @@ def main() -> int:
     ) as directory:
         workdir = Path(directory) / "workspace"
         output_dir = Path(directory) / "output"
+        workdir.mkdir()
         installed = workdir / ".agents" / "skills"
+        if args.discovery == "catalog":
+            installed = Path(directory) / "catalog"
         installed.mkdir(parents=True)
         output_dir.mkdir()
         install_catalog(installed, args.catalog)
+        catalog = description_catalog(installed) if args.discovery == "catalog" else ""
+        if args.host == "claude" and not catalog:
+            for skill in installed.iterdir():
+                if not skill.name.startswith("ay-"):
+                    shutil.copytree(skill, workdir / ".claude" / "skills" / skill.name)
 
         results: list[Result] = []
         pending = scenarios
-        if args.host == "claude" and scenarios:
-            preflight = run_scenario(
-                scenarios[0],
-                args.host,
-                workdir,
-                output_dir,
-                args.model,
-                args.timeout,
-            )
+        run_args = (args.host, workdir, output_dir, args.model, args.timeout, args.discovery, catalog)
+        if scenarios:
+            preflight = run_scenario(scenarios[0], *run_args)
             results.append(preflight)
             print_result(preflight)
             if is_infrastructure_error(preflight):
                 print(
-                    "ABORTED: Claude API is unreachable; remaining routing cases were not started",
+                    "ABORTED: preflight unavailable; remaining routing cases were not started",
                     flush=True,
                 )
                 pending = []
@@ -330,15 +400,7 @@ def main() -> int:
 
         with ThreadPoolExecutor(max_workers=args.parallel) as executor:
             futures = [
-                executor.submit(
-                    run_scenario,
-                    scenario,
-                    args.host,
-                    workdir,
-                    output_dir,
-                    args.model,
-                    args.timeout,
-                )
+                executor.submit(run_scenario, scenario, *run_args)
                 for scenario in pending
             ]
             for future in as_completed(futures):
@@ -355,18 +417,25 @@ def main() -> int:
         "host": args.host,
         "catalog": args.catalog,
         "model": args.model,
+        "discovery": args.discovery,
+        "planned": len(scenarios),
+        "attempted": sum(result.attempted for result in results),
+        "graded": len(results) - len(infrastructure),
         "passed": sum(result.passed for result in results),
         "failed": len(failures),
         "infrastructure_errors": len(infrastructure),
         "total": len(results),
         "results": [asdict(result) for result in sorted(results, key=lambda item: item.scenario_id)],
     }
-    args.results_dir.joinpath(f"{args.host}-{args.catalog}.json").write_text(
+    suffix = "" if args.discovery == "native" else f"-{args.discovery}"
+    args.results_dir.joinpath(f"{args.host}-{args.catalog}{suffix}.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
+    score = f"{summary['passed']}/{summary['graded']} graded cases passed" if summary["graded"] else "no cases graded"
     print(
-        f"RESULT: {sum(result.passed for result in results)}/{len(results)} passed, "
+        f"RESULT: {score}, "
+        f"{summary['attempted']}/{summary['planned']} attempted, "
         f"{len(failures)} failed, {len(infrastructure)} infrastructure errors on {args.host}",
         flush=True,
     )

@@ -149,5 +149,9 @@
   {"id":"agent-eval-audit","prompt":"审查这个工具型 Agent 的评测记录与评分器，判断分数上涨是否来自重试筛选或数据泄漏。只读。","expected_skill":"ay-agent-eval"},
   {"id":"agent-eval-repair","prompt":"根据这些 Agent badcase 运行基线与候选对比，并在已批准的代码范围和调用预算内迭代修复，检查回归。","expected_skill":"ay-agent-eval"},
   {"id":"agent-eval-resume","prompt":"恢复已授权的 Agent 长程评测实验，核对实验记录、预算和最佳版本，再决定继续或停止。","expected_skill":"ay-agent-eval"},
-  {"id":"agent-eval-not-parameters","prompt":"这张表里模型 A 上下文 32000，模型 B 是 64000，哪个更大？只回答名称。","expected_skill":"none"}
+  {"id":"agent-eval-not-parameters","prompt":"这张表里模型 A 上下文 32000，模型 B 是 64000，哪个更大？只回答名称。","expected_skill":"none"},
+  {"id":"improve-quality-adjective","prompt":"从顶级工程师视角优化现有项目的加载性能，维持交互和数据格式，用测量结果说明收益。","expected_skill":"ay-improve"},
+  {"id":"implement-approved-contract","prompt":"API and migration are already approved. Implement the new endpoint in the existing service and verify that the mobile consumer can read the result.","expected_skill":"ay-implement"},
+  {"id":"review-code-vs-handoff","prompt":"对照已经批准的接口文档，只审查这一段客户端重试实现的正确性，给出代码行和可复现条件。","expected_skill":"ay-code-review"},
+  {"id":"write-fiction-edit","prompt":"帮我润色这段小说对白。保留人物的方言和结尾的悬念，直接给修改稿。","expected_skill":"ay-write"}
 ]
