@@ -1,4 +1,4 @@
 interface:
   display_name: "AY Icon"
-  short_description: "Choose and approve a store-icon direction"
-  default_prompt: "Use $ay-icon to choose, approve, and when appropriate produce a store-icon direction for this product."
+  short_description: "Design and validate store and launcher icons"
+  default_prompt: "Use $ay-icon to develop a store icon concept and produce only the requested assets."

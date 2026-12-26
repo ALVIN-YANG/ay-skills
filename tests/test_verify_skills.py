@@ -39,11 +39,11 @@ class VerifySkillsTests(unittest.TestCase):
     def test_contract_drift_is_detected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory) / "checkout"
-            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__", "eval-results"))
             skill = checkout / "skills" / "ay-fix" / "SKILL.md"
             text = skill.read_text(encoding="utf-8")
             skill.write_text(
-                text.replace("Verify the real requested outcome", "Assume the requested outcome"),
+                text.replace("<!-- ay-contract:start -->", "<!-- ay-contract:start -->\nDrift.", 1),
                 encoding="utf-8",
             )
             errors = verify_skills.validate(checkout)
@@ -52,7 +52,7 @@ class VerifySkillsTests(unittest.TestCase):
     def test_manifest_version_drift_is_detected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory) / "checkout"
-            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__", "eval-results"))
             manifest = checkout / ".codex-plugin" / "plugin.json"
             version = checkout.joinpath("VERSION").read_text(encoding="utf-8").strip()
             text = manifest.read_text(encoding="utf-8")
@@ -75,7 +75,7 @@ class VerifySkillsTests(unittest.TestCase):
     def test_execution_case_needs_observable_assertion(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory) / "checkout"
-            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__", "eval-results"))
             scenarios = checkout / "tests" / "execution-scenarios.json"
             data = json.loads(scenarios.read_text(encoding="utf-8"))
             for key in (
@@ -95,7 +95,7 @@ class VerifySkillsTests(unittest.TestCase):
     def test_execution_case_rejects_non_boolean_extra_change_flag(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory) / "checkout"
-            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns(".git", "__pycache__", "eval-results"))
             scenarios = checkout / "tests" / "execution-scenarios.json"
             data = json.loads(scenarios.read_text(encoding="utf-8"))
             data[0]["allow_extra_changes"] = "false"
