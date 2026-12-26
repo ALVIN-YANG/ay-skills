@@ -17,17 +17,27 @@ npx skills@latest add ALVIN-YANG/ay-skills -l
 npx skills@latest add ALVIN-YANG/ay-skills
 ```
 
-平时直接描述任务即可。只有想强制指定时，才需要写 `$ay-implement` 之类的名字。
+先描述你要的结果。希望明确指定技能时，可在 Codex 中写 `$ay-implement`，在 Claude Code 中使用已安装技能的斜杠命令。
 
 ```text
 给这个应用增加 CSV 导出，并验证真实结果。
 ```
 
+## 让模型选对技能
+
+19 个技能共用 [Agent Skills 格式](https://agentskills.io/specification)，按任务区分职责。模型和工具由宿主选择，技能文件里没有写死型号。选择时只需要名称和描述，执行时再读正文与相关参考资料。
+
+- **Codex** 如果 `codex features list` 中 `omit_skill_descriptions` 为 `true`，模型可能只看到技能名。遇到误选，可用 `codex --disable omit_skill_descriptions` 启动一次带描述的会话。该选项会增加上下文用量，适合需要区分相近技能的场景。
+- **Claude Code** 可以安装单个目录或下方的插件。按宿主列出的命令调用，插件命令可能包含命名空间。
+- **Gemini CLI** 可将所需的整个技能目录放到项目的 `.agents/skills/` 下，在受信任的工作区用 `gemini skills list` 核对。保留随附的参考文件和脚本。参见 [Gemini CLI 技能说明](https://geminicli.com/docs/cli/skills/)。
+
+宿主能列出技能、模型选对技能和任务完成是三个独立的检查。跨模型测试方法见 [维护指南](CONTRIBUTING.md)。
+
 ## 它怎么工作
 
-- 目标和结果明确，直接完成。
-- 如果要替你决定产品行为、架构、数据契约、依赖、范围、风险、费用、回滚或外部操作，先停下来确认。
-- 方向确认后，在约定范围内继续做到验证完成，并说明真正验到了哪一层。
+- 目标和验收结果明确，直接完成。已委托的设计选择和普通实现细节交给模型处理。
+- 影响行为、架构、契约、依赖、风险、范围或费用的关键选择尚未确定时，先给建议并等你决定，其他已授权的工作继续。
+- 外部操作限于授权目标。写入结果不明时，先核实实际状态再决定是否重试。
 - 评审默认只读，除非你明确要求修复。
 
 这些 Skill 彼此独立，不需要路由器、共享运行时、模式标签、hooks、遥测、自动提交或强制规划文件。

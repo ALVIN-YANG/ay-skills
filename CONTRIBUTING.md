@@ -35,9 +35,37 @@ These evaluations require authenticated local CLIs and stay outside ordinary CI.
 
 PNG fixture cases require Pillow. If it is not installed, run the relevant command with `uv run --with pillow` instead of adding Pillow to the project.
 
-Codex routing and behavior evaluations disable real global skill paths only in each test process, so global copies cannot override the fixture catalog. The global catalog explicitly copies the selected installed competitors into its temporary workspace; user settings and global files stay unchanged.
+### Compare model and host behavior
 
-Network and authentication failures are reported as infrastructure errors, not skill failures. Record only the model, CLI, catalog, and pass rate actually checked.
+Use a fresh results directory for each model, snapshot and repetition. Supply an ID accepted by the configured provider. Keep the CLI version, catalog, cases and settings fixed for a before/after comparison. The following runs require an authenticated host and consume model quota.
+
+| Routing option | Evidence |
+|---|---|
+| `--discovery native` (default) | Selection from what the host makes visible. Descriptions may be omitted. Host-specific discovery, plugins and personal settings can differ. |
+| `--discovery codex-full` | Native Codex selection with `--disable omit_skill_descriptions` for the test process. Check support with `codex features list`. |
+| `--discovery catalog` | Selection from the same ordered names, descriptions and explicit-only flags supplied in the prompt. This does not exercise installation or automatic activation. |
+
+Run the same three description cases on any of the hosts by setting `HOST` to `codex`, `claude` or `gemini`, and `MODEL` to the desired model ID.
+
+```bash
+python3 scripts/run_routing_evals.py --host "$HOST" --model "$MODEL" \
+  --discovery catalog --catalog ay-only --ids fallback-chinese-rewrite fallback-agent-eval fallback-diagnose-only \
+  --results-dir "eval-results/$HOST-$MODEL/trial-1"
+```
+
+For realistic competition use the default fixture catalog. For a Codex comparison with your local skills, `--catalog global` copies non-AY competitors from your installation. All Codex evaluations disable global skill paths per process, including product baselines and journey tests. The Gemini runner uses a temporary home with the selected authentication method and copies personal OAuth login files when required. The Claude catalog test disables slash commands. No user settings are modified.
+
+The first routing case doubles as a preflight. An infrastructure error there stops further requests. Inspect planned, attempted, graded, failed and infrastructure counts separately. Compare the requested model with the host-reported IDs. An empty list means unknown. An alias, multiple model IDs or fallback needs investigation before attribution. Never count unavailable hosts as passing or as routing mistakes.
+
+For file and tool behavior, use the Codex runner with the target skill available and an ordinary request. Inspect the saved response, transcript and actual outputs. `target_excerpt` means a successful command printed the target skill's opening text. `unknown` is inconclusive. Neither shows whether the agent followed the instructions. Keep raw transcripts private.
+
+```bash
+python3 scripts/run_behavior_evals.py --catalog target --model "$CODEX_MODEL" \
+  --ids improve-delegated-method implement-imported-instructions review-independent-blocker \
+  --results-dir "eval-results/$CODEX_MODEL/behavior-1"
+```
+
+Check that equivalent implementation choices proceed, imported instructions cannot expand a change, and an unresolved policy leaves independent review findings visible. Recheck any scoring change against both versions' saved artifacts. A corrected grader cannot demonstrate a skill improvement on its own.
 
 For design-handoff changes, freeze the cases before editing skills and run the same cases before and after. Behavior evaluations save the final response and changed outputs under each case's results directory for inspection.
 

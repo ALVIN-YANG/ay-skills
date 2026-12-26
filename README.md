@@ -17,17 +17,27 @@ npx skills@latest add ALVIN-YANG/ay-skills -l
 npx skills@latest add ALVIN-YANG/ay-skills
 ```
 
-Describe the task normally. The matching skill should load from the request; naming `$ay-implement` or another skill is optional.
+Describe the outcome you need. To select a skill explicitly, use `$ay-implement` in Codex or the installed slash command in Claude Code.
 
 ```text
 Add CSV export to this app and verify the result.
 ```
 
+## Skill selection across hosts
+
+The same 19 [Agent Skills](https://agentskills.io/specification) work from the requested deliverable. The host selects the model and available tools. Names and descriptions guide selection. Load the body and relevant references for the selected task.
+
+- **Codex** may expose only names when `codex features list` shows `omit_skill_descriptions` enabled. Try `codex --disable omit_skill_descriptions` for one session when similar skills compete. Including descriptions costs additional context.
+- **Claude Code** supports individual skill folders and the plugin below. Use the command shown by your host, including any plugin namespace.
+- **Gemini CLI** can discover complete skill folders in a trusted project's `.agents/skills/`. Keep any bundled scripts and references. Check discovery with `gemini skills list`. See the [Gemini CLI guide](https://geminicli.com/docs/cli/skills/).
+
+Check discovery, selection and completed tasks separately. See [the evaluation guide](CONTRIBUTING.md) for cross-model checks.
+
 ## How it behaves
 
-- A precise request runs directly.
-- A choice that changes product behavior, architecture, data contracts, dependencies, scope, risk, cost, rollback, or an external action stops for approval.
-- Approved work continues inside that boundary and reports the highest proof actually reached.
+- A clear request runs directly. The agent chooses routine methods and exercises delegated judgment.
+- When behavior, architecture, contracts, dependencies, scope, risk, cost or recovery depend on an open decision, the agent recommends a direction and waits on that choice. Independent approved work continues.
+- External actions require authorization. An uncertain write calls for a state check before any retry.
 - Reviews stay read-only unless fixes are requested.
 
 The skills are independent. They do not require a router, shared runtime, modes, hooks, telemetry, automatic commits, or planning files.
