@@ -5,8 +5,6 @@ description: Design or change service contracts. Use when defining REST, GraphQL
 
 # AY API
 
-Turn user and domain actions into a stable contract without exposing storage accidents.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -19,24 +17,20 @@ Turn user and domain actions into a stable contract without exposing storage acc
 
 ## Derive the contract
 
-Inspect available product requirements, UI states, architecture, consumers, existing conventions, and compatibility obligations. Preserve approved domain terms and state outcomes. Map each client action to a domain command, query, event, or stream. Do not begin by turning tables into CRUD endpoints.
+Trace each approved client action to a domain command, query, event or stream. Inspect affected consumers, UI states, architecture and compatibility obligations. Keep storage layout and provider internals private.
 
-Use one canonical name for each domain concept across operations, events, and versions. Follow transport naming conventions, but do not create synonyms or reuse one name for different meanings. When an established boundary uses another name, record the explicit mapping and compatibility reason.
+Preserve approved terms and state outcomes across operations and versions. Map any established naming differences explicitly and explain the compatibility need. Avoid using one name for different meanings.
 
-Choose REST, GraphQL, gRPC, events, webhooks, or an internal interface from caller needs, ecosystem, latency, coupling, and evolution constraints. Preserve an established protocol unless evidence justifies change. Ask only about an undiscoverable decision that materially changes consumers or compatibility.
-
-Scale the handoff to the actual operations. Omit generic standards and patterns that cannot be traced to a supplied consumer, risk, or compatibility need.
+Keep the established protocol unless the requested outcome warrants a change. For an open choice, use caller capabilities, latency, coupling and evolution needs. Ask about unresolved decisions that materially affect consumers or compatibility.
 
 ## Specify observable behavior
 
-For each operation define purpose, authorization, input, output, validation, error semantics, and important state transitions. Add idempotency, optimistic concurrency, pagination, filtering, ordering, rate limits, retry, timeout, cancellation, or streaming behavior only where the use case needs them.
+For each operation define purpose, authentication, authorization, inputs, validation, outputs, error semantics and important state transitions. Enforce tenant boundaries and exclude secrets. Distinguish transport errors from domain outcomes.
 
-Distinguish authentication from authorization and transport errors from domain outcomes. Prevent cross-tenant access and unsafe retries by contract. Keep responses shaped for consumer tasks without leaking internal tables, provider payloads, or secret fields.
+Address concurrency, pagination, filtering, ordering, rate limits, cancellation and streaming only where relevant. For competing writes, specify the winning state, conflict response and caller recovery. After a lost response, define how to discover the outcome and retry safely. For events and webhooks, cover verification, delivery, ordering and duplicate handling where needed.
 
-Describe compatibility and evolution: additive changes, deprecation, event ordering and delivery, webhook verification, or versioning where relevant. Avoid a versioning scheme or generic envelope without a real compatibility need.
+## Check the handoff
 
-## Check every consumer
+Walk affected consumers through applicable loading, success, empty, partial, error, cancellation and recovery states. Check realistic batch sizes, dependency failures and compatibility with older clients. In the handoff itself, distinguish approved requirements from proposed limits, defaults and retry semantics. Identify unresolved architecture or data invariants.
 
-Walk approved UI loading, success, empty, partial, error, cancellation, and recovery states against the contract. Check batch and concurrency behavior, realistic payload size, and failure of dependencies. Name any architecture or data invariant that remains unresolved instead of hiding it in the API.
-
-Create `api.md`, OpenAPI, GraphQL schema, protobuf, or examples only when requested or required for an approved handoff. Stop before database schema and implementation unless separately authorized.
+Produce schemas, examples or documentation when requested or required for the handoff. Cross-check examples against the contract and any executable schema. Database design and implementation require their own authorization.

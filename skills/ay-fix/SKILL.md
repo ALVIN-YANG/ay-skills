@@ -5,8 +5,6 @@ description: Investigate and repair bugs, crashes, regressions, flaky tests and 
 
 # AY Fix
 
-Prove the cause, then make the smallest authorized repair that prevents recurrence.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -19,28 +17,20 @@ Prove the cause, then make the smallest authorized repair that prevents recurren
 
 ## Diagnose
 
-1. Capture the exact symptom, expected behavior, environment, and failure layer.
-2. Reproduce through the closest available path, or name the missing reproduction condition.
-3. Trace backward from the bad output to the earliest incorrect state. Read recent changes and working examples when relevant.
-4. Form competing hypotheses and run the smallest discriminating check. Instrument boundaries when observation is missing.
-5. Confirm the cause. A plausible smell, correlation, or vanished symptom is not proof.
+Capture the symptom, expected behavior, environment and failure layer. Reproduce through the closest available path or identify the missing condition. Trace the bad output to the earliest incorrect state, comparing a working path or recent change where helpful.
 
-After a failed hypothesis, collect new evidence before trying another. Do not edit repeatedly in place of diagnosis.
+Choose the smallest observation that distinguishes plausible causes. If it contradicts the hypothesis, use the new evidence to redirect the investigation. A symptom disappearing on rerun leaves the cause open.
 
-## Decide the repair boundary
+For diagnosis alone, stay read-only and report the cause with evidence or the next discriminating check.
 
-If the user asked only to diagnose, stop with the confirmed cause or next discriminating check.
+## Repair within scope
 
-If the user asked to fix, proceed without another checkpoint only when the root-cause repair is unique, local, reversible, and preserves intended behavior. Present a repair proposal first when alternatives change product behavior, architecture, data contracts, dependencies, scope, external state, or material risk.
+For a requested repair, choose the narrowest reversible change that addresses the proven cause and preserves intended behavior. Resolve equivalent implementation choices directly. Seek a decision when the repair would change the agreed behavior, contracts, architecture, dependencies, external state or risk.
 
-## Repair and prove
+For a recurring failure, prefer making the invalid state impossible. Otherwise add an executable guard or expose the failure so it can be detected. Reserve documentation for judgment that checks cannot capture.
 
-Fix the cause at the narrowest responsible boundary, not its downstream symptom. Add a regression check when a stable behavior seam exists; do not invent hollow tests for untestable surfaces.
+## Prove the fix
 
-When the same class of failure recurs after correction, prefer making the mistake structurally impossible, then adding an executable check, then exposing visible evidence. Use documentation only for judgment that cannot be checked; a reminder alone is not recurrence prevention.
+Where a stable regression check is possible, show it fails for the original reason before the fix or in an isolated copy. Verify it passes with the repair. Preserve existing edits throughout. If the original failure cannot be demonstrated, report that limitation.
 
-Show that a new regression check catches the original defect. When feasible, run it against the pre-fix behavior, observe the expected failure, restore the repair, and observe a pass. If this negative control is not feasible, state the limitation instead of claiming the check is proven.
-
-Re-run the original reproduction, regression check, and relevant neighbors. Separate environment, harness, source, build, package, deployment, and real-runtime evidence. If the cause remains unproven, say so.
-
-Report the cause, discriminating evidence, repair, proof, and remaining uncertainty.
+Rerun the original reproduction and relevant neighboring cases. For intermittent failures, report attempts and conditions. Distinguish environment and harness failures from product failures. State the cause, evidence, repair, verification level and remaining uncertainty.

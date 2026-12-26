@@ -5,8 +5,6 @@ description: Design or revise system architecture. Use when deciding service bou
 
 # AY Architecture
 
-Choose the simplest system shape that satisfies the product and its real constraints.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -17,14 +15,18 @@ Choose the simplest system shape that satisfies the product and its real constra
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Establish the design context
+## Establish the decision
 
-Read requirements, approved user flows, existing decisions, code, deployment configuration and available workload evidence. Where a product UI is planned, work from its approved flows unless a feasibility decision blocks UI design. Use the [architecture standard](references/architecture-standard.md) to select the scenarios that could change the design. If a missing business priority, operating constraint, or failure guarantee could change the choice, collect all such questions, ask them together and wait for answers before designing. Never invent a target or quietly choose a business priority.
+Read the requirements, approved flows, existing decisions, code, deployment configuration and relevant workload evidence. Work from approved UI flows when available. Address a feasibility question first if it blocks UI design.
 
-## Choose and justify boundaries
+Use the [architecture standard](references/architecture-standard.md) to select scenarios that could change the design. Ask together for missing business priorities, operating constraints or failure guarantees that would change the choice. Wait before committing to a design that depends on those answers.
 
-Trace critical journeys using the project's domain terms. Establish module responsibilities, data ownership, trust boundaries, deployment units, and what happens when a dependency fails. Use the existing system as the comparison point. For a new service, start with the simplest deployable shape the constraints permit. Compare credible alternatives for material decisions and explain what evidence justifies additional boundaries.
+## Justify boundaries
 
-State the expected benefit, the cost accepted, the condition that would warrant revisiting the decision and the cheapest useful validation. For a change to a running system cover the transition, including compatibility and recovery where relevant. Distinguish measured results, estimates, and proposed checks.
+Trace critical journeys in the project's domain terms. Identify module responsibilities, state ownership, trust boundaries, deployment units and the effects of dependency failure. For critical writes, trace what survives interruption after acknowledgement and who recovers incomplete work.
 
-Make the handoff understandable without the conversation. Produce `architecture.md`, an ADR, or a diagram when requested or needed for an approved handoff. Leave endpoint payloads, physical tables and implementation to their respective tasks.
+Compare credible alternatives under the same constraints. Start from the existing system or the simplest viable deployment for a new service. Explain what justifies each additional boundary, the benefit, cost and condition for revisiting the choice.
+
+For a running system, account for compatibility, transition and recovery. Separate measurements, estimates and proposed checks. Identify the cheapest observation that could change a consequential decision.
+
+Make the handoff understandable without the conversation. Produce `architecture.md`, an ADR or a diagram when requested or needed for an approved handoff. Leave endpoint payloads, physical tables and implementation to their respective tasks.

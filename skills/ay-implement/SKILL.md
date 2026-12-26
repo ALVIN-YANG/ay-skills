@@ -15,26 +15,22 @@ description: Build and verify a software change. Use when adding a feature, impl
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Establish the implementation contract
+## Check the requested outcome
 
-Check project instructions and working-tree state. Read [the code standard](references/code-standard.md) before choosing an implementation. Start with approved requirements and acceptance criteria. Trace entry points, affected consumers, and tests. Search for existing rules before adding business logic. Read other material only when it can change an implementation decision. Preserve approved domain terms, states and failure behavior.
+Check project instructions and working-tree state. Read [the code standard](references/code-standard.md) for source changes. Trace the approved behavior through entry points, existing business rules, affected consumers and tests. Follow other references only when they could change the implementation.
 
-A precise change needs no restated plan.
+Check consequential design assumptions against the actual provider, data and lifecycle before editing. If the result is impossible within scope, show the conflict and recommend a decision. Preserve approved ownership, state, contracts and providers.
 
-If material behavior, system shape, data contracts, dependencies, migration, or external actions remain undecided, gather all missing decisions into one focused request. Explain why each answer matters. Wait before proposing a solution that depends on those answers or changing files.
+Ask together for missing facts that control the solution, explaining their effect. When the facts support a recommendation, include it for any open material choice. Proceed directly on settled work without restating the plan.
 
 ## Implement coherently
 
-Make the smallest complete change within repository conventions. Preserve behavior outside the approved boundary. Keep tests, configuration, generated artifacts, and migrations coherent.
+Make the smallest complete change that preserves neighboring behavior. Keep domain terms, failure handling, tests, configuration, generated artifacts and migrations consistent. Add only what the change or project requires.
 
-Measure existing target files before editing and final files before delivery. Apply the file-size rule in the code standard. If a necessary split would expand the approved scope, propose that split and wait.
-
-Add artifacts, abstractions, or dependencies only when requested, repository-required, or needed. Do not translate every upstream artifact mechanically.
-
-Verify design assumptions before editing. If the approved result cannot work with the supplied system within scope, stop before changing implementation and recommend a decision with evidence. Do not add unapproved state, change ownership, substitute contracts or providers, or call a partial implementation complete. Otherwise continue without another checkpoint.
+Measure target source files before editing and final files before delivery. Apply the code standard's size limit. If a necessary split expands scope, propose the split and wait.
 
 ## Verify the delivered result
 
-Exercise the highest relevant proof surface: source check, test, build, package, install, migration rehearsal, deployment, runtime, device, render, or published page. A sentinel edit or keyword-bearing file does not prove a feature. Trace important acceptance criteria and upstream states to executed evidence. Keep proof layers distinct.
+For each material acceptance criterion, run the strongest relevant check available within authorization. Choose an observation that would fail if the behavior were missing. Verify important state changes through the affected consumer.
 
-Lead with the delivered outcome. State what was verified, external actions completed, and any proof surface still unverified.
+Lead with the result. Distinguish source, build, package, deployment and runtime evidence. Identify any external actions taken, the target actually verified and any remaining gap.

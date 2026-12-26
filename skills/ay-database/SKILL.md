@@ -5,8 +5,6 @@ description: Design or change storage and migrations. Use when choosing an engin
 
 # AY Database
 
-Design storage for the business rules and workload of the selected engine.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -19,12 +17,12 @@ Design storage for the business rules and workload of the selected engine.
 
 ## Establish the design inputs
 
-Read the supplied requirements, architecture, API, schema, migrations and application access paths. Apply the [database standard](references/database-standard.md). If missing or conflicting information would change the design, ask all outstanding material questions together and wait for answers before drafting. Check that each proposed business state, transition, uniqueness scope and nullability rule follows from the supplied contract. If the design depends on an unstated choice, collect it with the other open questions and wait before creating a schema or handoff. Labeling a business assumption does not settle it.
+Inspect requirements, architecture, API, existing schema, migrations and access paths. Apply the [database standard](references/database-standard.md). Ground business states, transitions, uniqueness scope, nullability and retention in the applicable contract. Ask together about unresolved or conflicting choices that would change the design. Wait for those answers before drafting the affected schema or handoff.
 
-Preserve an existing engine unless the requested outcome justifies a change. When engine choice is open, compare the smallest credible options against the workload and operational constraints. For the selected engine, use [PostgreSQL](references/postgresql.md), [MySQL or MariaDB](references/mysql.md), or [SQLite](references/sqlite.md). Check version-sensitive decisions against the deployed release's primary documentation.
+Preserve the existing engine unless the requested outcome warrants a change. For an open choice, compare credible options against the workload and operational constraints. Read only the applicable guide for [PostgreSQL](references/postgresql.md), [MySQL or MariaDB](references/mysql.md), or [SQLite](references/sqlite.md). For any engine, check version-sensitive decisions against primary documentation for the target release.
 
 ## Deliver the design
 
-Map approved domain terms to storage names consistently across tables and consumers. Show how the model enforces the critical rules, serves the requested reads and writes, and changes safely from the current state. Give the reasoning and a concrete verification case for consequential choices. Preserve the API contract independently of physical storage.
+Map approved domain terms consistently across tables and consumers. Preserve the API contract as storage evolves. Show where each critical invariant is enforced across writers and which access paths serve the workload. Give a concrete verification case for consequential choices, including a conflicting write or interrupted migration when relevant.
 
-Produce the requested design or handoff. Identify which claims follow from engine semantics, which were exercised and which still need verification. Design approval alone does not authorize live migrations.
+Explain how existing rows, readers and writers move safely to the new design. Distinguish engine guarantees, observed results and checks still needed. Live migrations require separate authorization.

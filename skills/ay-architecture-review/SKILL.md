@@ -5,8 +5,6 @@ description: Assess an existing architecture. Use when reviewing system boundari
 
 # AY Architecture Review
 
-Assess the consequential decisions in the supplied architecture. Stay read-only unless a change is authorized.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -19,14 +17,14 @@ Assess the consequential decisions in the supplied architecture. Stay read-only 
 
 ## Establish the review context
 
-Identify the target decision and its intended business outcome. Read the supplied design, requirements, prior decisions, applicable project rules, and available workload, deployment and runtime evidence within scope. Use the [architecture standard](references/architecture-standard.md). If missing priorities, failure guarantees, or workload facts could change the verdict, ask all material questions together and wait for answers before assessing. Never guess the workload or supply missing author intent.
+Identify the decision and business outcome. Read the design, requirements, prior decisions, project rules and relevant workload, deployment and runtime evidence. Apply the [architecture standard](references/architecture-standard.md).
 
-For an explicitly document-only handoff check, missing decisions can themselves be findings. Identify the section and the choice left to the implementer. Ask for context before judging which option should win.
+Ask together for missing priorities, failure guarantees or workload facts that could change the verdict. Explain what each answer determines. Defer the affected judgment while reporting any independent conflicts. For a document-only handoff check, locate missing decisions and name the choice left to implementers. Leave that choice open.
 
 ## Challenge the design
 
-When checking work you just authored, use a fresh reviewer context if available. Give it the agreed criteria and artifacts so it can reach its own judgment.
+When reviewing your own work, use a fresh reviewer context if available. Supply the agreed criteria and artifacts and let the reviewer reach an independent judgment.
 
-Trace the relevant user or operator journey across boundaries. Identify who owns each state, which dependencies share a failure, and how the system behaves during recovery. Test the stated choice against a credible simpler alternative under the same constraints. Respect a documented tradeoff when the cost stays within the agreed limits.
+Trace the relevant user or operator journey across boundaries. Identify who owns each state, which dependencies fail together and how the system recovers. Compare the observed outcome with the agreed limit under the stated conditions. When judging a tradeoff, test a credible simpler alternative under the same constraints. Respect accepted costs within those limits.
 
-Lead with material findings in severity order. Give the exact source, triggering scenario, expected outcome, and consequence. Separate a demonstrated conflict from a significant claim awaiting measurement. For the latter, identify the smallest observation that could settle it. State the scope of a clean review and any outstanding proof. Offer a redesign only when requested.
+Lead with material findings by severity. Cite the source, scenario, expected outcome and consequence. For claims awaiting measurement, identify the smallest useful observation. State the scope of a clean review and any outstanding proof. Offer a redesign only when requested.

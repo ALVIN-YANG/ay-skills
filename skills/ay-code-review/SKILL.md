@@ -17,18 +17,18 @@ description: Review source code, staged changes, diffs, PRs or modules. Use when
 
 ## Establish scope
 
-Read [the code standard](references/code-standard.md), project instructions, supplied requirements and artifacts before judging the work. Identify the target, the comparison point for a change, and the guarantees the caller relies on. For a module review, inspect the named code and its callers directly. Respect the requested focus.
+Identify the target, comparison point and guarantees callers rely on. Read the relevant project instructions, requirements, [code standard](references/code-standard.md) and actual artifacts. For a diff, separate introduced regressions from existing issues. For a module, inspect its callers directly.
 
-If a material fact remains undiscoverable, directly ask the user for all missing information that could change the judgment in one message. Name the affected decisions and wait for the answers before giving the verdict. Merely listing decisions for someone else to settle does not request the input. An explicit technical guarantee or repository rule can be checked directly.
+If a material fact remains unknown, explain which judgment depends on it and ask for all such inputs together. Defer the affected verdict while reporting any independent findings established by explicit requirements or technical guarantees.
 
-## Review independently
+## Test the claim
 
-When checking work you just authored, use a fresh reviewer context if available. Give it the agreed criteria and artifacts so it can reach its own judgment.
+When reviewing your own work, use a fresh reviewer context if available. Supply the agreed criteria and artifacts and let the reviewer reach an independent judgment.
 
-Use the approved requirements, applicable project decisions, actual code and tests as evidence. Independently trace the important paths through callers, implementation and affected consumers. Examine failure, retry, concurrency, compatibility or scale where the change touches them. Test a concrete counterexample or explain the reachable code path and why existing safeguards miss it.
+Trace affected paths through callers, implementation, tests and consumers. Examine failure, retry, concurrency, compatibility and scale where relevant. Test a counterexample or show the reachable path and why safeguards miss it. Account for safeguards in other layers.
 
-For a diff, distinguish introduced regressions from pre-existing issues. For structural suggestions, show the change that becomes harder or unsafe and the behavior a simpler alternative must preserve. Apply the code standard's workload and measurement rules to performance findings.
+For structural suggestions, identify a concrete change made harder or unsafe and the behavior a simpler alternative must preserve. Ground performance findings in the workload. Distinguish operation counts from measured latency and resource use.
 
 ## Report
 
-Lead with actionable findings in severity order. Give the file and tightest relevant location, triggering conditions, observable impact and supporting evidence. Separate blocking defects, optional improvements and material verification gaps. If there are no findings, say so and state what you checked. Apply fixes only when the request also authorizes them.
+Lead with actionable findings in severity order. Cite the tightest file location, trigger, observable impact and evidence. Separate blocking defects, optional improvements and verification gaps. If no defects were found, state what you checked. Apply and verify fixes only within the requested repair scope.

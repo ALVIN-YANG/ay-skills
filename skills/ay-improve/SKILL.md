@@ -5,8 +5,6 @@ description: Refactor, simplify or optimize existing code and agent project cont
 
 # AY Improve
 
-Improve a demonstrated constraint, not an imagined future.
-
 ## Approval contract
 
 <!-- ay-contract:start -->
@@ -17,38 +15,20 @@ Improve a demonstrated constraint, not an imagined future.
 - Verify the requested outcome with available, authorized tools. Distinguish observed results from estimates and untested claims.
 <!-- ay-contract:end -->
 
-## Find the constraint
+## Establish a baseline
 
-Inspect relevant call paths, tests, history, measurements, and change patterns. Name concrete friction: latency, duplication, coupling, unclear ownership, difficult testing, slow builds, repeated change cost, or wasted agent exploration.
+Find the relevant constraint in call paths, measurements, tests or change history. Identify the workload or concrete change that exposes the cost. File length or a preference for a different abstraction alone proves little. For an open-ended request without evidence of a problem, recommend leaving the code alone.
 
-Do not treat aesthetics, file size alone, or a new abstraction as evidence. If no material constraint exists, recommend no change.
+For agent context problems, show where current instructions, documents or tools cause errors or wasted exploration. Prefer removing stale guidance, restoring one authoritative source and narrowing overlapping tools. Keep project-specific rules and pointers. Avoid new indexes, hooks or mandatory documents.
 
-For agent context hygiene, demonstrate wrong or wasted exploration from current code, instructions, documents, or tools. Prefer deleting stale or duplicate material, restoring one responsible source, and narrowing overlapping tools. Keep only project-specific rules and pointers in instruction files. Do not create indexes, hooks, or mandatory documents; current code, tests, and history remain the facts.
+## Choose the change
 
-## Propose the smallest leverage
+Prefer deletion, reuse, native facilities or existing dependencies when they meet the goal. Weigh added code and dependencies against demonstrated benefit. Preserve contracts, validation, accessibility, privacy and security.
 
-After understanding the affected flow, choose the first sufficient option:
+When the result and boundaries are approved, choose the implementation within them. For an open material tradeoff, propose the smallest useful change with its baseline, success measure, protected behavior, risk, relevant alternative and verification. For a deliberately limited solution, include its limit and an observable reason to revisit it in the existing handoff.
 
-1. no change or deletion
-2. reuse existing code or configuration
-3. use the standard library or native platform
-4. use an installed dependency
-5. add the smallest new code or dependency
+## Compare outcomes
 
-Do not sacrifice stable boundaries, readability, validation, data protection, security, accessibility, or requirements. Tie the proposal to the demonstrated constraint with:
+Group responsibilities that change together. Keep public interfaces stable and domain names consistent. Split unrelated responsibilities and remove pass-through layers when that makes real changes easier. Avoid reorganizing unrelated code.
 
-- baseline and evidence
-- intended improvement and success measure
-- affected boundary and protected behavior
-- scope, risk, and relevant alternative
-- verification method
-
-For a deliberately limited solution, name its capability ceiling and observable upgrade trigger in an existing proposal or handoff. Do not create an artifact only for this record.
-
-Wait for approval before restructuring unless the user specified the exact transformation.
-
-## Implement and compare
-
-Preserve approved behavior. Prefer a deep, stable interface over helper layers. Treat size, nesting, parameters, and fan-out as signals, not quotas. Split unrelated responsibilities; merge pass-through files and one-use interfaces. Organize packages by domain capability, avoid generic dumping grounds, and keep contract names consistent. Avoid speculative extensibility, unrelated cleanup, or unapproved system-shape changes.
-
-Verify the success measure and neighboring behavior. Fewer lines or dependencies help only when behavior, safeguards, and checks remain intact. Separate measured gains from expectations. Report before/after evidence and remaining tradeoffs.
+Compare before and after under equivalent conditions. For maintainability, demonstrate how the same change or test becomes simpler. For performance, report the measured workload and costs shifted elsewhere. Check neighboring behavior and safeguards. Separate observed gains, expectations and remaining tradeoffs.
